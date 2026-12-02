@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ネット予約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f4ef; --paper-2: #efeae2; --card: #fffdfa; --ink: #1e1c19; --sub: #7b746a; --faint: #b9b1a6; --line: #e3ddd3;
+    --accent: #9c3d26;
+    --sans: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.7; letter-spacing: .02em; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 56px; }
+
+  header { padding: 40px 0 26px; text-align: center; }
+  .eyebrow { font-size: 10px; letter-spacing: .38em; color: var(--sub); margin: 0 0 12px; }
+  h1 { font-weight: 600; font-size: 28px; letter-spacing: .12em; margin: 0; line-height: 1.3; }
+  .rule { width: 28px; height: 1px; background: var(--ink); margin: 16px auto 12px; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 22px 20px; margin-bottom: 14px; }
+  .step { display: flex; align-items: baseline; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: .12em; margin-bottom: 14px; }
+  .step .n { font-size: 13px; color: var(--accent); letter-spacing: .08em; font-weight: 500; }
+  label { display: block; font-weight: 500; font-size: 14px; letter-spacing: .06em; margin: 16px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  .req { font-size: 10px; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 0 5px; margin-left: 8px; font-weight: 500; letter-spacing: .1em; vertical-align: 1px; }
+  .opt { font-size: 11px; color: var(--sub); margin-left: 8px; font-weight: 400; }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); transition: border-color .2s; }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); }
+  select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%); background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+  textarea { min-height: 80px; resize: vertical; }
+
+  .stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .slots > p { grid-column: 1 / -1; margin: 0; }
+  .chip { font: inherit; font-size: 15px; padding: 11px 6px 9px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); cursor: pointer; text-align: center; transition: all .2s; }
+  .stores .chip { font-size: 17px; letter-spacing: .14em; padding: 14px 6px; }
+  .slots .chip { font-size: 16px; letter-spacing: .04em; line-height: 1.3; }
+  .chip small { display: block; font-size: 10px; letter-spacing: .06em; color: var(--sub); margin-top: 2px; }
+  .chip small.few { color: var(--accent); }
+  .chip:hover:not(:disabled) { border-color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip[aria-pressed="true"] small { color: var(--paper); opacity: .8; }
+  .chip:disabled { background: var(--paper-2); border-color: var(--paper-2); color: var(--faint); cursor: not-allowed; }
+  .chip:disabled small { color: var(--faint); }
+  .note { font-size: 12px; color: var(--sub); margin: 8px 0 0; }
+
+  /* 月のカレンダー */
+  .cal { border: 1px solid var(--line); border-radius: 2px; background: #fff; padding: 12px 10px 10px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-title { font-size: 16px; font-weight: 600; letter-spacing: .12em; }
+  .cal-nav { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-content: center; transition: border-color .2s; }
+  .cal-nav::before { content: ""; width: 7px; height: 7px; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translateX(2px) rotate(45deg); }
+  .cal-nav.next::before { transform: translateX(-2px) rotate(-135deg); }
+  .cal-nav:hover:not(:disabled) { border-color: var(--ink); }
+  .cal-nav:disabled { opacity: .25; cursor: not-allowed; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-w { font-size: 11px; color: var(--sub); letter-spacing: .1em; padding: 4px 0 6px; }
+  .cal-w.sun, .cal-day.sun { color: var(--accent); }
+  .cal-w.sat, .cal-day.sat { color: #3b5f8a; }
+  .cal-day { font: inherit; font-size: 16px; aspect-ratio: 1 / 1; max-height: 48px; width: 100%; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-content: center; padding: 0; position: relative; transition: all .15s; }
+  .cal-day:hover:not(:disabled) { border-color: var(--ink); }
+  .cal-day.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .cal-day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .cal-day:disabled { color: var(--faint); cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--line); }
+  .cal-picked { font-size: 13px; margin: 10px 2px 0; color: var(--sub); }
+  .cal-picked b { color: var(--ink); font-weight: 600; font-size: 15px; letter-spacing: .06em; }
+
+  .policy { background: var(--paper); border-left: 2px solid var(--accent); padding: 14px 16px; font-size: 13px; line-height: 1.9; }
+  .policy b { color: var(--accent); }
+  .check { display: flex; gap: 12px; align-items: center; font-weight: 500; margin-top: 16px; cursor: pointer; user-select: none; }
+  .check input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; padding: 0; margin: 0; flex: none; border: 1px solid var(--faint); border-radius: 2px; background: #fff; display: grid; place-content: center; cursor: pointer; }
+  .check input::after { content: ""; width: 11px; height: 5px; border-left: 1.5px solid var(--paper); border-bottom: 1.5px solid var(--paper); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .check input:checked { background: var(--ink); border-color: var(--ink); }
+  .check input:checked::after { opacity: 1; }
+
+  .btn { display: block; width: 100%; font: inherit; font-size: 15px; font-weight: 500; letter-spacing: .2em; padding: 16px; border: 0; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; transition: opacity .2s; }
+  .btn:disabled { opacity: .25; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
+  .error { color: var(--accent); font-size: 13px; margin: 10px 0 0; min-height: 1em; text-align: center; }
+  .field-error { color: var(--accent); font-size: 12px; margin-top: 4px; }
+
+  dl { margin: 0; }
+  .row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row:first-child { padding-top: 0; }
+  .row dt { flex: 0 0 5.5em; font-size: 12px; color: var(--sub); letter-spacing: .1em; padding-top: 2px; }
+  .row dd { margin: 0; flex: 1; word-break: break-all; }
+  .row dd.big { font-size: 17px; letter-spacing: .06em; }
+
+  .done { text-align: center; padding: 34px 20px; }
+  .mark { width: 52px; height: 52px; margin: 0 auto 18px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-content: center; }
+  .mark::after { content: ""; width: 17px; height: 8px; border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(-45deg) translate(2px, -2px); }
+  .done h2 { font-weight: 600; font-size: 21px; letter-spacing: .14em; margin: 0 0 4px; }
+  .id-label { font-size: 10px; letter-spacing: .38em; color: var(--sub); margin: 26px 0 4px; }
+  .id { font-size: 26px; letter-spacing: .16em; }
+  .done-detail { font-size: 15px; letter-spacing: .08em; margin: 18px 0 14px; }
+
+  .demo { background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .1em; padding: 6px 10px; text-align: center; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .tel { font-size: 12px; color: var(--sub); text-align: center; margin-top: 28px; letter-spacing: .06em; }
+  .tel a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); font-size: 15px; letter-spacing: .1em; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>PREVIEW — お試し表示です（本物の予約は入りません）</div>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">ONLINE RESERVATION</p>
+    <h1 id="title">ご予約</h1>
+    <div class="rule"></div>
+    <p class="lead" id="lead">ご来店の日時と人数をお選びください</p>
+  </header>
+
+  <!-- 入力 -->
+  <form id="form" novalidate>
+    <div class="card" id="storeCard">
+      <div class="step"><span class="n">01</span>店舗</div>
+      <div class="stores" id="stores"></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="n">02</span>日にち・時間・人数</div>
+      <label>日にち<span class="req">必須</span></label>
+      <div class="cal" id="cal"></div>
+      <input type="hidden" id="date">
+      <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
+      <label>時間<span class="req">必須</span></label>
+      <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
+      <label for="people">人数<span class="req">必須</span></label>
+      <select id="people" required></select>
+      <div class="field-error" id="peopleErr"></div>
+      <p class="note" id="bigParty"></p>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="n">03</span>ご連絡先</div>
+      <label for="name">お名前<span class="req">必須</span></label>
+      <input id="name" autocomplete="name" placeholder="例）八戸 太郎" maxlength="50" required>
+      <label for="phone">電話番号<span class="req">必須</span></label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例）090-1234-5678" required>
+      <div class="field-error" id="phoneErr"></div>
+      <label for="email">メールアドレス<span class="req">必須</span></label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="例）taro@example.com" required>
+      <div class="field-error" id="emailErr"></div>
+      <label for="note">ご要望<span class="opt">任意（アレルギー・お子さま連れ など）</span></label>
+      <textarea id="note" maxlength="300"></textarea>
+      <div class="hp" aria-hidden="true"><label for="website">website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="n">04</span>キャンセルについて</div>
+      <div class="policy" id="policy"></div>
+      <label class="check"><input type="checkbox" id="agree">上記を確認しました</label>
+    </div>
+
+    <button class="btn" type="submit" id="toConfirm" disabled>確認画面へ</button>
+    <p class="error" id="formErr"></p>
+  </form>
+
+  <!-- 確認 -->
+  <section id="confirm" hidden>
+    <div class="card">
+      <div class="step">ご予約内容の確認</div>
+      <dl id="summary"></dl>
+    </div>
+    <div class="card"><div class="policy" id="policy2"></div></div>
+    <button class="btn" id="submit" type="button">この内容で予約する</button>
+    <button class="btn ghost" id="back" type="button">戻って修正する</button>
+    <p class="error" id="submitErr"></p>
+  </section>
+
+  <!-- 完了 -->
+  <section id="done" hidden>
+    <div class="card done">
+      <div class="mark"></div>
+      <h2>ご予約を承りました</h2>
+      <p class="note">ご来店を心よりお待ちしております</p>
+      <p class="id-label">RESERVATION NO.</p>
+      <div class="id" id="doneId"></div>
+      <p class="done-detail" id="doneText"></p>
+      <p class="note">確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。</p>
+    </div>
+  </section>
+
+  <p class="tel" id="tel"></p>
+</div>
+
+<script>
+(function () {
+  const W = '日月火水木金土'
+  const $ = (id) => document.getElementById(id)
+  const state = { config: null, store: '', slots: [], time: '' }
+
+  // ───── サーバーとのやりとり（Apps Script の外ではお試しデータ） ─────
+  // Googleの外（ホームページなど）に置いたときは、ここに書いたApps ScriptのURLを呼ぶ
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyj2LRjAUOHUMJBQ3aeFvBXoG6_9E3hayxzNowuUg3EHupkd2WNzEx3S8SuY-NaUeaTOw/exec'
+  const isGas = typeof google !== 'undefined' && google.script && google.script.run
+  const isApi = !isGas && (/^https?:$/.test(location.protocol) || /[?&]api\b/.test(location.search))
+  function call(name, ...args) {
+    if (isApi) {
+      // text/plain で送ると、ブラウザの事前確認（CORS）なしで届く。Googleのログイン情報は送らない
+      return fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: name, args }) })
+        .then((r) => r.json())
+        .catch(() => { throw new Error('通信できませんでした。電波のよい所でもう一度お試しください。') })
+        .then((res) => { if (!res.ok) throw new Error(res.error); return res.result })
+    }
+    if (!isGas) return Promise.resolve().then(() => demo[name](...args))
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args)
+    })
+  }
+  function urlParams() {
+    if (!isGas) return Promise.resolve(Object.fromEntries(new URLSearchParams(location.search)))
+    return new Promise((resolve) => google.script.url.getLocation((loc) => resolve(loc.parameter || {})))
+  }
+  const demo = {
+    getConfig() {
+      const t = new Date(); const today = ymd(t); t.setDate(t.getDate() + 60)
+      return { stores: ['南大門', '帆立家', '柿源'].map((name) => ({ name, maxPartySize: 8, closedWeekdays: [], phone: '' })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
+    },
+    getAvailability() {
+      const slots = []
+      for (let m = 17 * 60; m <= 21 * 60; m += 30) {
+        const time = String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+        slots.push({ time, left: time === '19:00' ? 0 : time === '18:30' ? 3 : 20, past: false })
+      }
+      return { closed: false, slots }
+    },
+    reserve(form) { return { id: form.date.replace(/-/g, '').slice(2) + '-DEMO' } },
+  }
+
+  // ───── 小さな道具 ─────
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+  function jpDate(s) { const [y, m, d] = s.split('-').map(Number); return m + '月' + d + '日（' + W[new Date(y, m - 1, d).getDay()] + '）' }
+  function yen(n) { return n.toLocaleString('ja-JP') + '円' }
+  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '') }
+  function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+  function storeConf() { return state.config.stores.find((s) => s.name === state.store) }
+  const phoneOk = (v) => /^0\d{9,10}$/.test(v.replace(/[^\d]/g, ''))
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+
+  // ───── はじめ ─────
+  Promise.all([call('getConfig'), urlParams()]).then(([config, params]) => {
+    state.config = config
+    $('demo').hidden = isGas || isApi
+    state.view = config.minDate.slice(0, 7)
+    const policy = 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + yen(config.cancelFeePerPerson) + '</b> のキャンセル料を頂戴いたします。<br>ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。'
+    $('policy').innerHTML = policy
+    $('policy2').innerHTML = policy
+
+    // ?store=帆立家 のように開くと、そのお店に決まった画面になる（Googleマップやインスタのリンク用）
+    const fixed = config.stores.find((s) => s.name === params.store)
+    if (fixed) {
+      $('storeCard').hidden = true
+      document.querySelectorAll('#form .step .n').forEach((el, i) => { if (i > 0) el.textContent = String(i).padStart(2, '0') })
+      selectStore(fixed.name)
+    } else {
+      config.stores.forEach((s) => {
+        const b = document.createElement('button')
+        b.type = 'button'; b.className = 'chip'; b.textContent = s.name; b.setAttribute('aria-pressed', 'false')
+        b.onclick = () => selectStore(s.name)
+        $('stores').appendChild(b)
+      })
+      fillPeople(8)
+      renderCal()
+    }
+  }).catch((e) => { $('formErr').textContent = '読み込めませんでした：' + errMsg(e) })
+
+  function selectStore(name) {
+    state.store = name
+    document.querySelectorAll('#stores .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)))
+    $('title').textContent = name + '　ご予約'
+    document.title = name + '｜ご予約'
+    const s = storeConf()
+    fillPeople(s.maxPartySize)
+    if ($('date').value && dayClosed($('date').value)) setDate('')
+    renderCal()
+    $('tel').innerHTML = s.phone ? 'お電話でのご予約・ご相談<br><a href="tel:' + esc(s.phone.replace(/[^\d]/g, '')) + '">' + esc(s.phone) + '</a>' : ''
+    loadSlots()
+  }
+
+  function fillPeople(max) {
+    const prev = Number($('people').value) || 2
+    $('people').innerHTML = ''
+    for (let i = 1; i <= max; i++) $('people').add(new Option(i + '名', String(i)))
+    $('people').value = String(Math.min(prev, max))
+    $('bigParty').textContent = (max + 1) + '名さま以上のご予約は、お電話にて承ります。'
+  }
+
+  // ───── 月のカレンダー ─────
+  function dayClosed(ds) {
+    const c = state.config
+    if (ds < c.minDate || ds > c.maxDate || c.closedDates.indexOf(ds) >= 0) return true
+    const s = state.store && storeConf()
+    const [y, m, d] = ds.split('-').map(Number)
+    return !!(s && s.closedWeekdays.indexOf(new Date(y, m - 1, d).getDay()) >= 0)
+  }
+  function setDate(ds) {
+    $('date').value = ds
+    $('calPicked').innerHTML = ds ? '<b>' + jpDate(ds) + '</b>　を選んでいます' : 'ご来店日をお選びください（線の入った日は承っておりません）'
+  }
+  function renderCal() {
+    const c = state.config
+    const [y, m] = state.view.split('-').map(Number)
+    const first = new Date(y, m - 1, 1)
+    const days = new Date(y, m, 0).getDate()
+    const pad = (n) => String(n).padStart(2, '0')
+    let html = '<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="前の月"></button>'
+      + '<div class="cal-title">' + y + '年 ' + m + '月</div>'
+      + '<button type="button" class="cal-nav next" id="calNext" aria-label="次の月"></button></div><div class="cal-grid">'
+    for (let i = 0; i < 7; i++) html += '<div class="cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + W[i] + '</div>'
+    for (let i = 0; i < first.getDay(); i++) html += '<div></div>'
+    for (let d = 1; d <= days; d++) {
+      const ds = y + '-' + pad(m) + '-' + pad(d)
+      const wd = (first.getDay() + d - 1) % 7
+      const cls = 'cal-day' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (ds === c.minDate ? ' today' : '')
+      html += '<button type="button" class="' + cls + '" data-date="' + ds + '"' + (dayClosed(ds) ? ' disabled' : '') + ' aria-pressed="' + (ds === $('date').value) + '">' + d + '</button>'
+    }
+    $('cal').innerHTML = html + '</div>'
+    $('calPrev').disabled = state.view <= c.minDate.slice(0, 7)
+    $('calNext').disabled = state.view >= c.maxDate.slice(0, 7)
+    $('calPrev').onclick = () => moveMonth(-1)
+    $('calNext').onclick = () => moveMonth(1)
+    $('cal').querySelectorAll('.cal-day').forEach((b) => {
+      b.onclick = () => { setDate(b.dataset.date); renderCal(); loadSlots() }
+    })
+  }
+  function moveMonth(n) {
+    const [y, m] = state.view.split('-').map(Number)
+    const d = new Date(y, m - 1 + n, 1)
+    state.view = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+    renderCal()
+  }
+
+  // ───── 時間の空き ─────
+  function loadSlots() {
+    state.time = ''
+    const date = $('date').value
+    if (!state.store) { $('slots').innerHTML = '<p class="note">先に店舗をお選びください。</p>'; return update() }
+    if (!date) { $('slots').innerHTML = '<p class="note">先に日にちをお選びください。</p>'; return update() }
+    $('slots').innerHTML = '<p class="note">空き状況を確認しています…</p>'
+    call('getAvailability', state.store, date).then((res) => {
+      if (res.closed) { state.slots = []; $('slots').innerHTML = '<p class="note">' + esc(res.message) + '</p>'; return update() }
+      state.slots = res.slots
+      renderSlots()
+    }).catch((e) => { $('slots').innerHTML = '<p class="error">' + esc(errMsg(e)) + '</p>' })
+    update()
+  }
+
+  function renderSlots() {
+    const people = Number($('people').value)
+    $('slots').innerHTML = ''
+    if (!state.slots.length) { $('slots').innerHTML = '<p class="note">この日はネットでのご予約を承っておりません。</p>'; return update() }
+    $('peopleErr').textContent = ''
+    if (state.time && !state.slots.some((s) => s.time === state.time && !s.past && s.left >= people)) {
+      $('peopleErr').textContent = state.time + ' は ' + people + '名さまのお席がご用意できません。別の時間をお選びください。'
+      state.time = ''
+    }
+    state.slots.forEach((s) => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'
+      const ok = !s.past && s.left >= people
+      b.disabled = !ok
+      const label = s.past ? '受付終了' : s.left === 0 ? '満席' : s.left < people ? '空きなし' : s.left <= 4 ? '残りわずか' : '空席あり'
+      b.innerHTML = s.time + '<small class="' + (ok && s.left <= 4 ? 'few' : '') + '">' + label + '</small>'
+      b.setAttribute('aria-pressed', String(state.time === s.time))
+      b.onclick = () => { state.time = s.time; renderSlots() }
+      $('slots').appendChild(b)
+    })
+    update()
+  }
+
+  $('people').addEventListener('change', () => { if (state.slots.length) renderSlots(); else update() })
+
+  // ───── 入力のチェック ─────
+  function values() {
+    return {
+      store: state.store, date: $('date').value, time: state.time, people: Number($('people').value),
+      name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
+      note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value,
+    }
+  }
+  function update() {
+    const v = values()
+    $('toConfirm').disabled = !(v.store && v.date && v.time && v.people && v.name && phoneOk(v.phone) && emailOk(v.email) && v.agree)
+  }
+  ;['name', 'phone', 'email', 'note'].forEach((id) => $(id).addEventListener('input', update))
+  $('agree').addEventListener('change', update)
+  $('phone').addEventListener('blur', () => { $('phoneErr').textContent = $('phone').value && !phoneOk($('phone').value) ? '電話番号をご確認ください（例：090-1234-5678）' : '' })
+  $('email').addEventListener('blur', () => { $('emailErr').textContent = $('email').value && !emailOk($('email').value) ? 'メールアドレスをご確認ください' : '' })
+
+  // ───── 確認 → 予約 ─────
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault()
+    if ($('toConfirm').disabled) return
+    const v = values()
+    const rows = [['店舗', v.store, true], ['日時', jpDate(v.date) + '　' + v.time, true], ['人数', v.people + '名さま', true], ['お名前', v.name + ' さま'], ['電話番号', v.phone], ['メール', v.email]]
+    if (v.note) rows.push(['ご要望', v.note])
+    $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
+    $('submitErr').textContent = ''
+    $('form').hidden = true; $('lead').hidden = true; $('confirm').hidden = false
+    window.scrollTo(0, 0)
+  })
+  $('back').addEventListener('click', () => { $('confirm').hidden = true; $('form').hidden = false; $('lead').hidden = false })
+  $('submit').addEventListener('click', () => {
+    const v = values()
+    $('submit').disabled = true; $('submit').textContent = '送信しています…'
+    call('reserve', v).then((res) => {
+      $('doneId').textContent = res.id
+      $('doneText').textContent = v.store + '　' + jpDate(v.date) + ' ' + v.time + '　' + v.people + '名さま'
+      $('confirm').hidden = true; $('done').hidden = false
+      window.scrollTo(0, 0)
+    }).catch((e) => {
+      $('submitErr').textContent = errMsg(e)
+      $('submit').disabled = false; $('submit').textContent = 'この内容で予約する'
+      loadSlots()
+    })
+  })
+})()
+</script>
+</body>
+</html>

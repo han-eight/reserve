@@ -146,7 +146,7 @@
   .expand.open { grid-template-rows: 1fr; }
   .expand > div { overflow: hidden; }
   .courses { display: grid; gap: 8px; padding-top: 14px; }
-  .course { font: inherit; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; transition: all .2s; }
+  .course { font: inherit; display: flex; flex-wrap: wrap; align-items: flex-start; overflow: hidden; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; transition: all .2s; }
   .course b { font-size: 17px; font-weight: 600; letter-spacing: .08em; }
   .course > span { font-size: 15px; white-space: nowrap; text-align: right; max-width: 7.5em; }
   .course > span small { white-space: normal; }
@@ -155,6 +155,8 @@
   .course[aria-pressed="true"] .items { color: var(--paper); opacity: .8; }
   .plans .chip small { font-size: 11px; }
   .drink { margin-top: 14px; }
+  .course > img { display: block; flex: 0 0 calc(100% + 32px); width: calc(100% + 32px); aspect-ratio: 2 / 1; object-fit: cover; margin: -14px -16px 12px; background: var(--paper-2); }
+  .course > div { flex: 1; min-width: 0; }
   .course:hover { border-color: var(--ink); }
   .course[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .course[aria-pressed="true"] small { color: var(--paper); opacity: .8; }
@@ -556,25 +558,25 @@
   // Code.gs の STORES・DAYS_AHEAD・CLOSED_DATES・CANCEL_FEE_PER_PERSON を変えたら、ここも合わせると表示が速いまま。
   // 南大門のコース（Code.gs の STORES.南大門 と同じにする）
   const NANDAIMON_COURSES = [
-      { id: 'mankitsu', price: 3300,
+      { id: 'mankitsu', price: 3300, img: 'https://han-eight.github.io/reserve/img/course-mankitsu.jpg',
         name: { ja: '焼肉満喫コース', en: 'Yakiniku Feast Course', 'zh-Hans': '烤肉尽享套餐', 'zh-Hant': '燒肉盡享套餐' },
         items: { ja: 'コリコリタン塩・国産トントロ・国産牛カルビ・ジューシーカルビ・ハラミ・牛バラカルビ・青森県産豚ホルモン・キムチ盛合せ・野菜サラダ・ヤンニョン豆腐・ライスとスープ',
           en: 'Salted tongue, pork jowl, beef kalbi, juicy kalbi, skirt steak, beef belly, Aomori pork offal, kimchi, salad, yangnyeom tofu, rice & soup',
           'zh-Hans': '盐味牛舌・国产猪颈肉・国产牛五花・多汁牛五花・横膈膜・牛腩・青森猪内脏・泡菜拼盘・蔬菜沙拉・韩式辣酱豆腐・米饭和汤',
           'zh-Hant': '鹽味牛舌・國產豬頸肉・國產牛五花・多汁牛五花・橫膈膜・牛腩・青森豬內臟・泡菜拼盤・蔬菜沙拉・韓式辣醬豆腐・白飯和湯' } },
-      { id: 'yokubari', price: 3300,
+      { id: 'yokubari', price: 3300, img: 'https://han-eight.github.io/reserve/img/course-yokubari.jpg',
         name: { ja: 'よくばりコース', en: 'Yokubari Course (with free rice refills)', 'zh-Hans': '丰盛套餐（米饭免费续）', 'zh-Hant': '豐盛套餐（白飯免費續）' },
         items: { ja: '国産トントロ・津軽どり・鶏ネクタイ・ジューシーカルビ・ハラミ・牛バラカルビ・豚バラカルビ・カクテキ・ライス（お替り自由）',
           en: 'Pork jowl, Tsugaru chicken, chicken neck, juicy kalbi, skirt steak, beef belly, pork belly, radish kimchi, rice (free refills)',
           'zh-Hans': '国产猪颈肉・津轻鸡・鸡颈肉・多汁牛五花・横膈膜・牛腩・猪五花・萝卜泡菜・米饭（免费续）',
           'zh-Hant': '國產豬頸肉・津輕雞・雞頸肉・多汁牛五花・橫膈膜・牛腩・豬五花・蘿蔔泡菜・白飯（免費續）' } },
-      { id: 'karubi', price: 3300,
+      { id: 'karubi', price: 3300, img: 'https://han-eight.github.io/reserve/img/course-karubi.jpg',
         name: { ja: 'カルビ三昧コース', en: 'Kalbi Lovers Course', 'zh-Hans': '牛五花尽享套餐', 'zh-Hant': '牛五花盡享套餐' },
         items: { ja: '塩カルビ・国産牛カルビ・コリコリカルビ・ジューシーカルビ・牛バラカルビ・コロコロカルビ・豚バラカルビ・キムチ盛合せ・野菜サラダ・サンチュ・ヤンニョン豆腐・ライスとスープ',
           en: 'Salted kalbi, beef kalbi, crunchy kalbi, juicy kalbi, beef belly, diced kalbi, pork belly, kimchi, salad, lettuce wraps, yangnyeom tofu, rice & soup',
           'zh-Hans': '盐味牛五花・国产牛五花・脆口牛五花・多汁牛五花・牛腩・牛五花粒・猪五花・泡菜拼盘・蔬菜沙拉・生菜・韩式辣酱豆腐・米饭和汤',
           'zh-Hant': '鹽味牛五花・國產牛五花・脆口牛五花・多汁牛五花・牛腩・牛五花粒・豬五花・泡菜拼盤・蔬菜沙拉・生菜・韓式辣醬豆腐・白飯和湯' } },
-      { id: 'tokusen', price: 4400,
+      { id: 'tokusen', price: 4400, img: 'https://han-eight.github.io/reserve/img/course-tokusen.jpg',
         name: { ja: '特選焼肉コース', en: 'Premium Yakiniku Course', 'zh-Hans': '特选烤肉套餐', 'zh-Hant': '特選燒肉套餐' },
         items: { ja: 'タン塩・津軽どり・国産牛厚切りカルビ・厚切りハラミ・黒毛和牛焼きしゃぶカルビ・国産牛ホルモン・焼野菜盛合せ・キムチ盛合せ・野菜サラダ・サンチュ・ヤンニョン豆腐・海苔まみれご飯 または ハーフ冷麺',
           en: 'Salted tongue, Tsugaru chicken, thick-cut beef kalbi, thick-cut skirt steak, Kuroge Wagyu thin-sliced kalbi, beef offal, grilled vegetables, kimchi, salad, lettuce wraps, yangnyeom tofu, seaweed rice or half cold noodles',
@@ -701,7 +703,7 @@
     const open = state.plan === 'course'
     $('courseBox').classList.toggle('open', open)
     $('courses').innerHTML = list.map((c) => '<button type="button" class="course" data-course="' + esc(c.id) + '" aria-pressed="' + (c.id === state.course) + '"'
-      + (open ? '' : ' tabindex="-1"') + '><div><b>' + esc(courseName(c)) + '</b>' + (c.items ? '<span class="items">' + esc(c.items[state.lang] || c.items.ja) + '</span>' : '') + '</div>'
+      + (open ? '' : ' tabindex="-1"') + '>' + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy" width="473" height="239">' : '') + '<div><b>' + esc(courseName(c)) + '</b>' + (c.items ? '<span class="items">' + esc(c.items[state.lang] || c.items.ja) + '</span>' : '') + '</div>'
       + '<span>' + t('yen')(c.price) + '<small>' + t('perPerson') + '</small></span></button>').join('')
     $('courses').querySelectorAll('[data-course]').forEach((b) => { b.onclick = () => { state.course = b.dataset.course; renderPlan(); update() } })
     $('drinkRow').hidden = !s.drink

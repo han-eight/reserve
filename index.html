@@ -164,7 +164,23 @@
   .course .items { display: block; font-size: 12px; line-height: 1.6; color: var(--sub); font-weight: 400; margin-top: 6px; letter-spacing: .02em; }
   .course[aria-pressed="true"] .items { color: var(--paper); opacity: .8; }
   .plans .chip small { font-size: 11px; }
-  .drink { margin-top: 14px; }
+  /* 飲み放題：写真つきの目立つ枠。チェックで追加 */
+  .drink-card { position: relative; display: flex; align-items: stretch; gap: 0; margin: 14px 0 0; border: 2px solid #c9a24a; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; overflow: hidden; user-select: none; transition: box-shadow .2s; }
+  .drink-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .drink-card:focus-within { box-shadow: 0 0 0 3px rgba(201,162,74,.35); }
+  .drink-body { flex: 1; padding: 14px 10px 14px 16px; display: grid; gap: 2px; align-content: center; }
+  .drink-tag { justify-self: start; font-size: 11px; letter-spacing: .14em; color: var(--ink); background: #c9a24a; padding: 1px 8px; border-radius: 2px; margin-bottom: 4px; }
+  .drink-title { font-size: 21px; font-weight: 600; letter-spacing: .1em; line-height: 1.35; }
+  .drink-price { font-size: 19px; font-weight: 600; color: #e6c473; letter-spacing: .04em; }
+  .drink-price small { font-size: 11px; font-weight: 400; color: rgba(247,244,239,.7); margin-left: 6px; letter-spacing: .04em; }
+  .drink-sub { font-size: 11px; color: rgba(247,244,239,.65); letter-spacing: .04em; }
+  .drink-card img { flex: 0 0 86px; width: 86px; object-fit: cover; object-position: left center; }
+  .drink-toggle { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 600; letter-spacing: .06em; }
+  .drink-toggle i { width: 22px; height: 22px; border: 1.5px solid #c9a24a; border-radius: 2px; display: grid; place-content: center; flex: none; }
+  .drink-toggle i::after { content: ""; width: 11px; height: 5px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .drink-card.on .drink-toggle i { background: #c9a24a; }
+  .drink-card.on .drink-toggle i::after { opacity: 1; }
+  .drink-card.on { box-shadow: 0 0 0 3px rgba(201,162,74,.45); }
   .course > img { display: block; flex: 0 0 calc(100% + 32px); width: calc(100% + 32px); aspect-ratio: 2 / 1; object-fit: cover; margin: -14px -16px 12px; background: var(--paper-2); }
   .course > div { flex: 1; min-width: 0; }
   .course:hover { border-color: var(--ink); }
@@ -241,7 +257,17 @@
         <div class="field-error" id="planErr"></div>
         <div class="expand" id="courseBox"><div>
           <div class="courses" id="courses"></div>
-          <label class="check drink" id="drinkRow"><input type="checkbox" id="drink"><span id="drinkText"></span></label>
+          <label class="drink-card" id="drinkRow">
+            <input type="checkbox" id="drink">
+            <span class="drink-body">
+              <span class="drink-tag" data-t="drinkTag">おすすめ</span>
+              <span class="drink-title" id="drinkTitle"></span>
+              <span class="drink-price" id="drinkPrice"></span>
+              <span class="drink-sub" id="drinkSub"></span>
+              <span class="drink-toggle"><i></i><span id="drinkToggle"></span></span>
+            </span>
+            <img src="https://han-eight.github.io/reserve/img/drink.jpg" alt="" width="146" height="172">
+          </label>
           <p class="note" data-t="courseNote">コースは大人の人数分をご用意します。お子さまのお料理は、当日お店でご注文ください。</p>
         </div></div>
       </div>
@@ -339,7 +365,8 @@
       courseLine: (name, price, n) => name + '（' + price + ' × 大人' + n + '名さま・税込）',
       courseRule: (r) => [r.minPeople ? '大人' + r.minPeople + '名さまから' : '', r.daysBefore ? (r.daysBefore === 1 ? '前日' : r.daysBefore + '日前') + 'まで' : ''].filter(Boolean).join('・'),
       courseNoPeople: (n) => 'コースは大人' + n + '名さまからです。', courseNoDate: (d) => 'コースのご予約は' + (d === 1 ? '前日' : d + '日前') + 'までです。この日は席のみ承ります。',
-      drink: (m, p) => '飲み放題（' + m + '分）を付ける　＋' + p + '／1名さま', withDrink: (m) => '＋飲み放題' + m + '分',
+      drinkTag: 'おすすめ', drinkTitle: (m) => '飲み放題 ' + m + '分', drinkPer: '大人1名さま・税込', drinkLO: (n) => 'ラストオーダーは終了の' + n + '分前',
+      drinkAdd: 'タップして追加', drinkAdded: '追加しました', withDrink: (m) => '＋飲み放題' + m + '分',
     },
     en: {
       lead: 'Please choose your date, time and number of guests',
@@ -372,7 +399,8 @@
       courseLine: (name, price, n) => name + ' (' + price + ' × ' + n + (n === 1 ? ' adult' : ' adults') + ', tax incl.)',
       courseRule: (r) => [r.minPeople ? r.minPeople + '+ adults' : '', r.daysBefore ? 'book ' + (r.daysBefore === 1 ? 'by the day before' : r.daysBefore + ' days ahead') : ''].filter(Boolean).join(', '),
       courseNoPeople: (n) => 'Course meals are for ' + n + ' or more adults.', courseNoDate: (d) => 'Course meals must be booked ' + (d === 1 ? 'by the day before' : d + ' days ahead') + '. Table only is available for this date.',
-      drink: (m, p) => 'Add all-you-can-drink (' + m + ' min)  +' + p + ' per person', withDrink: (m) => ' + all-you-can-drink (' + m + ' min)',
+      drinkTag: 'RECOMMENDED', drinkTitle: (m) => 'All-you-can-drink ' + m + ' min', drinkPer: 'per adult, tax incl.', drinkLO: (n) => 'Last order ' + n + ' min before the end',
+      drinkAdd: 'Tap to add', drinkAdded: 'Added', withDrink: (m) => ' + all-you-can-drink (' + m + ' min)',
     },
     'zh-Hans': {
       lead: '请选择到店日期、时间和人数',
@@ -405,7 +433,8 @@
       courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含税）',
       courseRule: (r) => [r.minPeople ? '成人' + r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '预约' : ''].filter(Boolean).join('・'),
       courseNoPeople: (n) => '套餐成人' + n + '位起订。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天预约。当天仅接受订座。',
-      drink: (m, p) => '加畅饮（' + m + '分钟）　每位 +' + p, withDrink: (m) => '＋畅饮' + m + '分钟',
+      drinkTag: '推荐', drinkTitle: (m) => '畅饮 ' + m + '分钟', drinkPer: '每位成人・含税', drinkLO: (n) => '结束前' + n + '分钟最后点单',
+      drinkAdd: '点击添加', drinkAdded: '已添加', withDrink: (m) => '＋畅饮' + m + '分钟',
     },
     'zh-Hant': {
       lead: '請選擇到店日期、時間和人數',
@@ -438,7 +467,8 @@
       courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含稅）',
       courseRule: (r) => [r.minPeople ? '成人' + r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '預約' : ''].filter(Boolean).join('・'),
       courseNoPeople: (n) => '套餐成人' + n + '位起訂。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天預約。當天僅接受訂位。',
-      drink: (m, p) => '加暢飲（' + m + '分鐘）　每位 +' + p, withDrink: (m) => '＋暢飲' + m + '分鐘',
+      drinkTag: '推薦', drinkTitle: (m) => '暢飲 ' + m + '分鐘', drinkPer: '每位成人・含稅', drinkLO: (n) => '結束前' + n + '分鐘最後點餐',
+      drinkAdd: '點擊加點', drinkAdded: '已加點', withDrink: (m) => '＋暢飲' + m + '分鐘',
     },
   }
   const t = (k) => T[state.lang][k]
@@ -605,7 +635,7 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100 } },
+      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 } },
       { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
       { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
     ],
@@ -749,10 +779,16 @@
       + '<span>' + t('yen')(c.price) + '<small>' + t('perPerson') + '</small></span></button>').join('')
     $('courses').querySelectorAll('[data-course]').forEach((b) => { b.onclick = () => { state.course = b.dataset.course; renderPlan(); update() } })
     $('drinkRow').hidden = !s.drink
-    if (s.drink) $('drinkText').textContent = t('drink')(s.drink.minutes, t('yen')(s.drink.price))
+    if (s.drink) {
+      $('drinkTitle').textContent = t('drinkTitle')(s.drink.minutes)
+      $('drinkPrice').innerHTML = '＋' + esc(t('yen')(s.drink.price)) + '<small>' + esc(t('drinkPer')) + '</small>'
+      $('drinkSub').textContent = s.drink.lastOrder ? t('drinkLO')(s.drink.lastOrder) : ''
+    }
     $('drink').checked = state.drink; $('drink').tabIndex = open ? 0 : -1
+    $('drinkRow').classList.toggle('on', state.drink)
+    $('drinkToggle').textContent = state.drink ? t('drinkAdded') : t('drinkAdd')
   }
-  $('drink').addEventListener('change', () => { state.drink = $('drink').checked; update() })
+  $('drink').addEventListener('change', () => { state.drink = $('drink').checked; renderPlan(); update() })
   document.querySelectorAll('[data-plan]').forEach((b) => {
     b.onclick = () => { state.plan = b.dataset.plan; renderPlan(); update() }
   })

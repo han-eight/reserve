@@ -7,7 +7,7 @@
 <title>ネット予約</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f7f4ef; --paper-2: #efeae2; --card: #fffdfa; --ink: #1b2533; --sub: #7b746a; --faint: #b9b1a6; --line: #e3ddd3;
@@ -95,7 +95,7 @@
   .row:first-child { padding-top: 0; }
   .row dt { flex: 0 0 5.5em; font-size: 13px; color: var(--sub); letter-spacing: .1em; padding-top: 2px; }
   .row dd { margin: 0; flex: 1; word-break: break-all; }
-  .row dd.big { font-size: 20px; font-weight: 600; letter-spacing: .06em; }
+  .row dd.big { word-break: normal; font-size: 20px; font-weight: 600; letter-spacing: .06em; }
 
   .done { text-align: center; padding: 34px 20px; }
   .mark { width: 52px; height: 52px; margin: 0 auto 18px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-content: center; }
@@ -110,73 +110,87 @@
   .tel { font-size: 13px; color: var(--on-bg-sub); text-align: center; margin-top: 28px; letter-spacing: .06em; }
   .tel a { color: var(--on-bg); text-decoration: none; border-bottom: 1px solid var(--on-bg-line); font-size: 17px; letter-spacing: .1em; }
   [hidden] { display: none !important; }
+  html[lang="zh-Hans"] { --sans: "Noto Serif SC", "Noto Serif JP", serif; }
+  html[lang="zh-Hant"] { --sans: "Noto Serif TC", "Noto Serif JP", serif; }
+  html[lang="en"] .step, html[lang="en"] h1, html[lang="en"] .btn, html[lang="en"] .done h2 { letter-spacing: .06em; }
+
+  /* 言語の切り替え */
+  .langs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; padding: 16px 0 0; }
+  .langs button { font: inherit; font-size: 13px; letter-spacing: .06em; background: none; border: 0; border-bottom: 1px solid transparent; color: var(--on-bg-sub); padding: 4px 2px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { color: var(--on-bg); border-bottom-color: var(--on-bg); }
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>PREVIEW — お試し表示です（本物の予約は入りません）</div>
 <div class="wrap">
+  <nav class="langs" id="langs" aria-label="Language">
+    <button type="button" data-lang="ja">日本語</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="zh-Hans">简体中文</button>
+    <button type="button" data-lang="zh-Hant">繁體中文</button>
+  </nav>
   <header>
     <p class="eyebrow">ONLINE RESERVATION</p>
     <h1 id="title">ご予約</h1>
     <div class="rule"></div>
-    <p class="lead" id="lead">ご来店の日時と人数をお選びください</p>
+    <p class="lead" id="lead" data-t="lead">ご来店の日時と人数をお選びください</p>
   </header>
 
   <!-- 入力 -->
   <form id="form" novalidate>
     <div class="card" id="storeCard">
-      <div class="step"><span class="n">01</span>店舗</div>
+      <div class="step"><span class="n">01</span><span data-t="stStore">店舗</span></div>
       <div class="stores" id="stores"></div>
     </div>
 
     <div class="card">
-      <div class="step"><span class="n">02</span>日にち・時間・人数</div>
-      <label>日にち<span class="req">必須</span></label>
+      <div class="step"><span class="n">02</span><span data-t="stWhen">日にち・時間・人数</span></div>
+      <label><span data-t="date">日にち</span><span class="req" data-t="req">必須</span></label>
       <div class="cal" id="cal"></div>
       <input type="hidden" id="date">
       <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
-      <label>時間<span class="req">必須</span></label>
+      <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
-      <label for="people">人数<span class="req">必須</span></label>
+      <label for="people"><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <select id="people" required></select>
       <div class="field-error" id="peopleErr"></div>
       <p class="note" id="bigParty"></p>
     </div>
 
     <div class="card">
-      <div class="step"><span class="n">03</span>ご連絡先</div>
-      <label for="name">お名前<span class="req">必須</span></label>
+      <div class="step"><span class="n">03</span><span data-t="stContact">ご連絡先</span></div>
+      <label for="name"><span data-t="name">お名前</span><span class="req" data-t="req">必須</span></label>
       <input id="name" autocomplete="name" placeholder="例）八戸 太郎" maxlength="50" required>
-      <label for="phone">電話番号<span class="req">必須</span></label>
+      <label for="phone"><span data-t="phone">電話番号</span><span class="req" data-t="req">必須</span></label>
       <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例）090-1234-5678" required>
       <div class="field-error" id="phoneErr"></div>
-      <label for="email">メールアドレス<span class="req">必須</span></label>
+      <label for="email"><span data-t="email">メールアドレス</span><span class="req" data-t="req">必須</span></label>
       <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="例）taro@example.com" required>
       <div class="field-error" id="emailErr"></div>
-      <label for="note">ご要望<span class="opt">任意（アレルギー・お子さま連れ など）</span></label>
+      <label for="note"><span data-t="note">ご要望</span><span class="opt" data-t="noteOpt">任意（アレルギー・お子さま連れ など）</span></label>
       <textarea id="note" maxlength="300"></textarea>
       <div class="hp" aria-hidden="true"><label for="website">website</label><input id="website" tabindex="-1" autocomplete="off"></div>
     </div>
 
     <div class="card">
-      <div class="step"><span class="n">04</span>キャンセルについて</div>
+      <div class="step"><span class="n">04</span><span data-t="stCancel">キャンセルについて</span></div>
       <div class="policy" id="policy"></div>
-      <label class="check"><input type="checkbox" id="agree">上記を確認しました</label>
+      <label class="check"><input type="checkbox" id="agree"><span data-t="agree">上記を確認しました</span></label>
     </div>
 
-    <button class="btn" type="submit" id="toConfirm" disabled>確認画面へ</button>
+    <button class="btn" type="submit" id="toConfirm" disabled data-t="toConfirm">確認画面へ</button>
     <p class="error" id="formErr"></p>
   </form>
 
   <!-- 確認 -->
   <section id="confirm" hidden>
     <div class="card">
-      <div class="step">ご予約内容の確認</div>
+      <div class="step" data-t="confirmTitle">ご予約内容の確認</div>
       <dl id="summary"></dl>
     </div>
     <div class="card"><div class="policy" id="policy2"></div></div>
-    <button class="btn" id="submit" type="button">この内容で予約する</button>
-    <button class="btn ghost" id="back" type="button">戻って修正する</button>
+    <button class="btn" id="submit" type="button" data-t="submit">この内容で予約する</button>
+    <button class="btn ghost" id="back" type="button" data-t="back">戻って修正する</button>
     <p class="error" id="submitErr"></p>
   </section>
 
@@ -184,12 +198,12 @@
   <section id="done" hidden>
     <div class="card done">
       <div class="mark"></div>
-      <h2>ご予約を承りました</h2>
-      <p class="note">ご来店を心よりお待ちしております</p>
+      <h2 data-t="doneTitle">ご予約を承りました</h2>
+      <p class="note" data-t="doneThanks">ご来店を心よりお待ちしております</p>
       <p class="id-label">RESERVATION NO.</p>
       <div class="id" id="doneId"></div>
       <p class="done-detail" id="doneText"></p>
-      <p class="note">確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。</p>
+      <p class="note" data-t="doneMail" data-html>確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。</p>
     </div>
   </section>
 
@@ -198,9 +212,138 @@
 
 <script>
 (function () {
-  const W = '日月火水木金土'
   const $ = (id) => document.getElementById(id)
-  const state = { config: null, store: '', slots: [], time: '' }
+  const state = { config: null, store: '', slots: [], time: '', lang: 'ja', closedMsg: '', confirming: false }
+
+  // ───── ことば（日本語・英語・中国語 簡体字／繁体字） ─────
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant']
+  const T = {
+    ja: {
+      lead: 'ご来店の日時と人数をお選びください',
+      stStore: '店舗', stWhen: '日にち・時間・人数', stContact: 'ご連絡先', stCancel: 'キャンセルについて',
+      date: '日にち', time: '時間', people: '人数', name: 'お名前', phone: '電話番号', email: 'メールアドレス', note: 'ご要望',
+      noteOpt: '任意（アレルギー・お子さま連れ など）', req: '必須',
+      phNamePh: '例）八戸 太郎', phPhone: '例）090-1234-5678', phEmail: '例）taro@example.com',
+      agree: '上記を確認しました', toConfirm: '確認画面へ', confirmTitle: 'ご予約内容の確認',
+      submit: 'この内容で予約する', sending: '送信しています…', back: '戻って修正する',
+      doneTitle: 'ご予約を承りました', doneThanks: 'ご来店を心よりお待ちしております',
+      doneMail: '確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。',
+      title: (n) => n + '　ご予約', docTitle: (n) => n + '｜ご予約', reserveOnly: 'ご予約',
+      policy: (fee) => 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + fee.toLocaleString('ja-JP') + '円</b> のキャンセル料を頂戴いたします。<br>ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。',
+      week: '日月火水木金土', calTitle: (y, m) => y + '年 ' + m + '月', prev: '前の月', next: '次の月',
+      day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
+      pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
+      guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
+      bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
+      needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
+      noOnline: 'この日はネットでのご予約を承っておりません。',
+      sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',
+      noSeat: (t, n) => t + ' は ' + n + '名さまのお席がご用意できません。別の時間をお選びください。',
+      badPhone: '電話番号をご確認ください（例：090-1234-5678）', badEmail: 'メールアドレスをご確認ください',
+      kStore: '店舗', kWhen: '日時', kPeople: '人数', kName: 'お名前', kPhone: '電話番号', kEmail: 'メール', kNote: 'ご要望',
+      loadErr: '読み込めませんでした：', netErr: '通信できませんでした。電波のよい所でもう一度お試しください。',
+      tel: 'お電話でのご予約・ご相談', sep: '　',
+    },
+    en: {
+      lead: 'Please choose your date, time and number of guests',
+      stStore: 'Restaurant', stWhen: 'Date, Time & Guests', stContact: 'Contact details', stCancel: 'Cancellation policy',
+      date: 'Date', time: 'Time', people: 'Guests', name: 'Name', phone: 'Phone', email: 'Email', note: 'Requests',
+      noteOpt: 'Optional (allergies, children, etc.)', req: 'Required',
+      phNamePh: 'e.g. John Smith', phPhone: 'e.g. +1 555 123 4567', phEmail: 'e.g. name@example.com',
+      agree: 'I have read and agree to the above', toConfirm: 'Review reservation', confirmTitle: 'Please review your reservation',
+      submit: 'Confirm reservation', sending: 'Sending…', back: 'Go back and edit',
+      doneTitle: 'Your reservation is confirmed', doneThanks: 'We look forward to welcoming you',
+      doneMail: 'A confirmation email has been sent.<br>If you do not see it, please check your spam folder.<br>To change or cancel, please contact us by phone.',
+      title: (n) => n, docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
+      policy: (fee) => 'For <b>same-day cancellations</b>, a cancellation fee of <b>¥' + fee.toLocaleString('en-US') + ' per person</b> will be charged.<br>To change or cancel your reservation, please contact us by phone as early as possible.',
+      week: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], calTitle: (y, m) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y, prev: 'Previous month', next: 'Next month',
+      day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
+      pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
+      guests: (n) => n + (n === 1 ? ' guest' : ' guests'), guestsSama: (n) => n + (n === 1 ? ' guest' : ' guests'), sama: (n) => n,
+      bigParty: (n) => 'For parties of ' + n + ' or more, please reserve by phone.',
+      needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
+      noOnline: 'Online reservations are not available on this day.',
+      sPast: 'Closed', sFull: 'Full', sNo: 'Unavailable', sFew: 'Few left', sOk: 'Available',
+      noSeat: (t, n) => 'We cannot seat ' + n + ' at ' + t + '. Please choose another time.',
+      badPhone: 'Please check the phone number (with country code, e.g. +1 555 123 4567)', badEmail: 'Please check the email address',
+      kStore: 'Restaurant', kWhen: 'Date & time', kPeople: 'Guests', kName: 'Name', kPhone: 'Phone', kEmail: 'Email', kNote: 'Requests',
+      loadErr: 'Could not load: ', netErr: 'Connection failed. Please try again where the signal is better.',
+      tel: 'Reservations & inquiries by phone', sep: ' ', doneSep: '  ·  ',
+    },
+    'zh-Hans': {
+      lead: '请选择到店日期、时间和人数',
+      stStore: '店铺', stWhen: '日期・时间・人数', stContact: '联系方式', stCancel: '关于取消',
+      date: '日期', time: '时间', people: '人数', name: '姓名', phone: '电话号码', email: '电子邮箱', note: '备注',
+      noteOpt: '选填（过敏、带儿童等）', req: '必填',
+      phNamePh: '例：王小明', phPhone: '例：+86 138 0000 0000', phEmail: '例：name@example.com',
+      agree: '我已确认上述内容', toConfirm: '确认预约内容', confirmTitle: '请确认预约内容',
+      submit: '确认预约', sending: '正在提交…', back: '返回修改',
+      doneTitle: '预约成功', doneThanks: '期待您的光临',
+      doneMail: '确认邮件已发送。<br>如未收到，请检查垃圾邮件文件夹。<br>如需更改或取消，请致电联系我们。',
+      title: (n) => n + '　预约', docTitle: (n) => n + '｜预约', reserveOnly: '预约',
+      policy: (fee) => '<b>到店当天取消</b>预约，将收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日元</b>的取消费。<br>如需更改或取消预约，请尽早致电联系我们。',
+      week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上个月', next: '下个月',
+      day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
+      pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
+      guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
+      bigParty: (n) => n + '位及以上请致电预约。',
+      needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
+      noOnline: '当天不接受网上预约。',
+      sPast: '已截止', sFull: '已满', sNo: '无空位', sFew: '少量剩余', sOk: '有空位',
+      noSeat: (t, n) => t + ' 无法安排 ' + n + ' 位的座位，请选择其他时间。',
+      badPhone: '请确认电话号码（请加国家代码，例：+86 138 0000 0000）', badEmail: '请确认电子邮箱',
+      kStore: '店铺', kWhen: '日期时间', kPeople: '人数', kName: '姓名', kPhone: '电话', kEmail: '邮箱', kNote: '备注',
+      loadErr: '无法加载：', netErr: '网络连接失败，请在信号良好的地方重试。',
+      tel: '电话预约・咨询', sep: '　',
+    },
+    'zh-Hant': {
+      lead: '請選擇到店日期、時間和人數',
+      stStore: '店鋪', stWhen: '日期・時間・人數', stContact: '聯絡方式', stCancel: '關於取消',
+      date: '日期', time: '時間', people: '人數', name: '姓名', phone: '電話號碼', email: '電子郵件', note: '備註',
+      noteOpt: '選填（過敏、帶兒童等）', req: '必填',
+      phNamePh: '例：王小明', phPhone: '例：+886 912 345 678', phEmail: '例：name@example.com',
+      agree: '我已確認上述內容', toConfirm: '確認預約內容', confirmTitle: '請確認預約內容',
+      submit: '確認預約', sending: '正在送出…', back: '返回修改',
+      doneTitle: '預約成功', doneThanks: '期待您的光臨',
+      doneMail: '確認郵件已寄出。<br>如未收到，請檢查垃圾郵件資料夾。<br>如需更改或取消，請來電聯繫我們。',
+      title: (n) => n + '　預約', docTitle: (n) => n + '｜預約', reserveOnly: '預約',
+      policy: (fee) => '<b>到店當天取消</b>預約，將收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日圓</b>的取消費。<br>如需更改或取消預約，請儘早來電聯繫我們。',
+      week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上個月', next: '下個月',
+      day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
+      pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
+      guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
+      bigParty: (n) => n + '位以上請來電預約。',
+      needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
+      noOnline: '當天不接受網路預約。',
+      sPast: '已截止', sFull: '已滿', sNo: '無空位', sFew: '少量剩餘', sOk: '有空位',
+      noSeat: (t, n) => t + ' 無法安排 ' + n + ' 位的座位，請選擇其他時間。',
+      badPhone: '請確認電話號碼（請加國碼，例：+886 912 345 678）', badEmail: '請確認電子郵件',
+      kStore: '店鋪', kWhen: '日期時間', kPeople: '人數', kName: '姓名', kPhone: '電話', kEmail: '郵件', kNote: '備註',
+      loadErr: '無法載入：', netErr: '網路連線失敗，請在訊號良好的地方重試。',
+      tel: '電話預約・諮詢', sep: '　',
+    },
+  }
+  const t = (k) => T[state.lang][k]
+
+  // サーバーから日本語で返ってくる知らせを、選んだ言語に直す
+  const SERVER_MSG = [
+    [/^申し訳ありません。その時間はちょうど満席になりました。/, { en: 'Sorry, that time has just become fully booked. Please choose another time.', 'zh-Hans': '抱歉，该时段刚刚订满，请选择其他时间。', 'zh-Hant': '抱歉，該時段剛剛訂滿，請選擇其他時間。' }],
+    [/^その時間はネットでの受付を終了しました/, { en: 'Online booking for that time has closed. Please call us.', 'zh-Hans': '该时段的网上预约已截止，请致电咨询。', 'zh-Hant': '該時段的網路預約已截止，請來電洽詢。' }],
+    [/^電話番号を正しく/, { en: T.en.badPhone, 'zh-Hans': T['zh-Hans'].badPhone, 'zh-Hant': T['zh-Hant'].badPhone }],
+    [/^メールアドレスを正しく/, { en: T.en.badEmail, 'zh-Hans': T['zh-Hans'].badEmail, 'zh-Hant': T['zh-Hant'].badEmail }],
+    [/^過ぎた日は選べません/, { en: 'Past dates cannot be selected.', 'zh-Hans': '无法选择已过去的日期。', 'zh-Hant': '無法選擇已過去的日期。' }],
+    [/^この日は(お休み|定休日)です/, { en: 'We are closed on this day.', 'zh-Hans': '当天休息。', 'zh-Hant': '當天公休。' }],
+    [/^(\d+)日先までご予約いただけます/, { en: 'Reservations can be made up to $1 days in advance.', 'zh-Hans': '最多可预约 $1 天以内的日期。', 'zh-Hant': '最多可預約 $1 天以內的日期。' }],
+    [/^(\d+)名さまを超えるご予約は/, { en: 'For parties of more than $1, please reserve by phone.', 'zh-Hans': '超过 $1 位请致电预约。', 'zh-Hant': '超過 $1 位請來電預約。' }],
+    [/^予約の空きを確かめられませんでした/, { en: 'We could not check availability. Please call us.', 'zh-Hans': '无法确认空位，请致电咨询。', 'zh-Hant': '無法確認空位，請來電洽詢。' }],
+    [/^通信できませんでした/, { en: T.en.netErr, 'zh-Hans': T['zh-Hans'].netErr, 'zh-Hant': T['zh-Hant'].netErr }],
+  ]
+  const FALLBACK = { en: 'Could not complete the request. Please check your entries and try again.', 'zh-Hans': '无法完成操作，请确认输入内容后重试。', 'zh-Hant': '無法完成操作，請確認輸入內容後重試。' }
+  function tr(msg) {
+    if (state.lang === 'ja') return msg
+    for (const [re, m] of SERVER_MSG) { const hit = msg.match(re); if (hit) return m[state.lang].replace('$1', hit[1] || '') }
+    return FALLBACK[state.lang]
+  }
 
   // ───── サーバーとのやりとり（Apps Script の外ではお試しデータ） ─────
   // Googleの外（ホームページなど）に置いたときは、ここに書いたApps ScriptのURLを呼ぶ
@@ -227,7 +370,8 @@
   const demo = {
     getConfig() {
       const t = new Date(); const today = ymd(t); t.setDate(t.getDate() + 60)
-      return { stores: ['南大門', '帆立家', '柿源'].map((name) => ({ name, maxPartySize: 8, closedWeekdays: [], phone: '' })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
+      const en = { 南大門: 'Nandaimon', 帆立家: 'Hotateya', 柿源: 'Kakigen' }
+      return { stores: ['南大門', '帆立家', '柿源'].map((name) => ({ name, en: en[name], maxPartySize: 8, closedWeekdays: [], phone: '' })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
     },
     getAvailability() {
       const slots = []
@@ -242,60 +386,109 @@
 
   // ───── 小さな道具 ─────
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
-  function jpDate(s) { const [y, m, d] = s.split('-').map(Number); return m + '月' + d + '日（' + W[new Date(y, m - 1, d).getDay()] + '）' }
-  function yen(n) { return n.toLocaleString('ja-JP') + '円' }
-  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '') }
+  function fmtDate(s) { const [y, m, d] = s.split('-').map(Number); return t('day')(y, m, d, new Date(y, m - 1, d).getDay()) }
+  function errMsg(e) { return tr((e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '')) }
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
   function storeConf() { return state.config.stores.find((s) => s.name === state.store) }
-  const phoneOk = (v) => /^0\d{9,10}$/.test(v.replace(/[^\d]/g, ''))
+  // 英語ではお店の名前をローマ字で出す（中国語は漢字のまま）
+  function storeLabel(name) { const s = state.config && state.config.stores.find((x) => x.name === name); return state.lang === 'en' && s && s.en ? s.en : name }
+  // 日本の番号（0から）か、海外の番号（+国番号から）
+  const phoneOk = (v) => { const p = v.trim().replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return /^0\d{9,10}$/.test(p) || /^\+\d{8,15}$/.test(p) }
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+
+  // ───── 言語 ─────
+  function pickLang(params) {
+    let saved = ''
+    try { saved = localStorage.getItem('reserve-lang') || '' } catch (e) {}
+    const want = params.lang || saved || (navigator.languages || [navigator.language || 'ja'])[0] || 'ja'
+    if (LANGS.indexOf(want) >= 0) return want
+    const l = want.toLowerCase()
+    if (l.startsWith('ja')) return 'ja'
+    if (/^zh-(tw|hk|mo|hant)/.test(l)) return 'zh-Hant'
+    if (l.startsWith('zh')) return 'zh-Hans'
+    return 'en'
+  }
+  function setLang(lang) {
+    state.lang = lang
+    try { localStorage.setItem('reserve-lang', lang) } catch (e) {}
+    document.documentElement.lang = lang
+    document.querySelectorAll('#langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+    document.querySelectorAll('[data-t]').forEach((el) => { if (el.hasAttribute('data-html')) el.innerHTML = t(el.dataset.t); else el.textContent = t(el.dataset.t) })
+    $('name').placeholder = t('phNamePh'); $('phone').placeholder = t('phPhone'); $('email').placeholder = t('phEmail')
+    if (!state.config) return
+    const policy = t('policy')(state.config.cancelFeePerPerson)
+    $('policy').innerHTML = policy; $('policy2').innerHTML = policy
+    document.querySelectorAll('#stores .chip').forEach((b) => { b.textContent = storeLabel(b.dataset.store) })
+    showTitle()
+    fillPeople(state.store ? storeConf().maxPartySize : 8)
+    setDate($('date').value)
+    renderCal()
+    showTel()
+    if (state.closedMsg) $('slots').innerHTML = '<p class="note">' + esc(tr(state.closedMsg)) + '</p>'
+    else if (state.slots.length) renderSlots()
+    else if (!state.store) $('slots').innerHTML = '<p class="note">' + t('needStore') + '</p>'
+    else if (!$('date').value) $('slots').innerHTML = '<p class="note">' + t('needDate') + '</p>'
+    ;['phone', 'email'].forEach((id) => { if ($(id + 'Err').textContent) $(id).dispatchEvent(new Event('blur')) })
+    if (!$('confirm').hidden) showSummary()
+    if (!$('done').hidden) showDoneText()
+    $('formErr').textContent = ''; $('submitErr').textContent = ''
+  }
+  document.querySelectorAll('#langs button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang) })
+  function showTitle() {
+    if (state.store) {
+      $('title').textContent = t('title')(storeLabel(state.store))
+      document.title = t('docTitle')(storeLabel(state.store))
+    } else {
+      $('title').textContent = t('reserveOnly'); document.title = t('reserveOnly')
+    }
+  }
+  function showTel() {
+    const s = state.store && storeConf()
+    $('tel').innerHTML = s && s.phone ? t('tel') + '<br><a href="tel:' + esc(s.phone.replace(/[^\d+]/g, '')) + '">' + esc(s.phone) + '</a>' : ''
+  }
 
   // ───── はじめ ─────
   Promise.all([call('getConfig'), urlParams()]).then(([config, params]) => {
     state.config = config
     $('demo').hidden = isGas || isApi
     state.view = config.minDate.slice(0, 7)
-    const policy = 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + yen(config.cancelFeePerPerson) + '</b> のキャンセル料を頂戴いたします。<br>ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。'
-    $('policy').innerHTML = policy
-    $('policy2').innerHTML = policy
 
     // ?store=帆立家 のように開くと、そのお店に決まった画面になる（Googleマップやインスタのリンク用）
-    const fixed = config.stores.find((s) => s.name === params.store)
+    const fixed = config.stores.find((s) => s.name === params.store || s.en === params.store)
     if (fixed) {
       $('storeCard').hidden = true
       document.querySelectorAll('#form .step .n').forEach((el, i) => { if (i > 0) el.textContent = String(i).padStart(2, '0') })
-      selectStore(fixed.name)
+      state.store = fixed.name
     } else {
       config.stores.forEach((s) => {
         const b = document.createElement('button')
-        b.type = 'button'; b.className = 'chip'; b.textContent = s.name; b.setAttribute('aria-pressed', 'false')
+        b.type = 'button'; b.className = 'chip'; b.dataset.store = s.name; b.setAttribute('aria-pressed', 'false')
         b.onclick = () => selectStore(s.name)
         $('stores').appendChild(b)
       })
-      fillPeople(8)
-      renderCal()
     }
-  }).catch((e) => { $('formErr').textContent = '読み込めませんでした：' + errMsg(e) })
+    setLang(pickLang(params))
+    if (fixed) selectStore(fixed.name)
+  }).catch((e) => { setLang(state.lang); $('formErr').textContent = t('loadErr') + errMsg(e) })
+  setLang(pickLang(Object.fromEntries(new URLSearchParams(location.search))))
 
   function selectStore(name) {
     state.store = name
-    document.querySelectorAll('#stores .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)))
-    $('title').textContent = name + '　ご予約'
-    document.title = name + '｜ご予約'
-    const s = storeConf()
-    fillPeople(s.maxPartySize)
+    document.querySelectorAll('#stores .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.store === name)))
+    showTitle()
+    fillPeople(storeConf().maxPartySize)
     if ($('date').value && dayClosed($('date').value)) setDate('')
     renderCal()
-    $('tel').innerHTML = s.phone ? 'お電話でのご予約・ご相談<br><a href="tel:' + esc(s.phone.replace(/[^\d]/g, '')) + '">' + esc(s.phone) + '</a>' : ''
+    showTel()
     loadSlots()
   }
 
   function fillPeople(max) {
     const prev = Number($('people').value) || 2
     $('people').innerHTML = ''
-    for (let i = 1; i <= max; i++) $('people').add(new Option(i + '名', String(i)))
+    for (let i = 1; i <= max; i++) $('people').add(new Option(t('guests')(i), String(i)))
     $('people').value = String(Math.min(prev, max))
-    $('bigParty').textContent = (max + 1) + '名さま以上のご予約は、お電話にて承ります。'
+    $('bigParty').textContent = t('bigParty')(max + 1)
   }
 
   // ───── 月のカレンダー ─────
@@ -308,7 +501,7 @@
   }
   function setDate(ds) {
     $('date').value = ds
-    $('calPicked').innerHTML = ds ? '<b>' + jpDate(ds) + '</b>　を選んでいます' : 'ご来店日をお選びください（線の入った日は承っておりません）'
+    $('calPicked').innerHTML = ds ? t('picked')(fmtDate(ds)) : t('pickDate')
   }
   function renderCal() {
     const c = state.config
@@ -316,10 +509,10 @@
     const first = new Date(y, m - 1, 1)
     const days = new Date(y, m, 0).getDate()
     const pad = (n) => String(n).padStart(2, '0')
-    let html = '<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="前の月"></button>'
-      + '<div class="cal-title">' + y + '年 ' + m + '月</div>'
-      + '<button type="button" class="cal-nav next" id="calNext" aria-label="次の月"></button></div><div class="cal-grid">'
-    for (let i = 0; i < 7; i++) html += '<div class="cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + W[i] + '</div>'
+    let html = '<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="' + t('prev') + '"></button>'
+      + '<div class="cal-title">' + t('calTitle')(y, m) + '</div>'
+      + '<button type="button" class="cal-nav next" id="calNext" aria-label="' + t('next') + '"></button></div><div class="cal-grid">'
+    for (let i = 0; i < 7; i++) html += '<div class="cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + t('week')[i] + '</div>'
     for (let i = 0; i < first.getDay(); i++) html += '<div></div>'
     for (let d = 1; d <= days; d++) {
       const ds = y + '-' + pad(m) + '-' + pad(d)
@@ -345,13 +538,13 @@
 
   // ───── 時間の空き ─────
   function loadSlots() {
-    state.time = ''
+    state.time = ''; state.slots = []; state.closedMsg = ''
     const date = $('date').value
-    if (!state.store) { $('slots').innerHTML = '<p class="note">先に店舗をお選びください。</p>'; return update() }
-    if (!date) { $('slots').innerHTML = '<p class="note">先に日にちをお選びください。</p>'; return update() }
-    $('slots').innerHTML = '<p class="note">空き状況を確認しています…</p>'
+    if (!state.store) { $('slots').innerHTML = '<p class="note">' + t('needStore') + '</p>'; return update() }
+    if (!date) { $('slots').innerHTML = '<p class="note">' + t('needDate') + '</p>'; return update() }
+    $('slots').innerHTML = '<p class="note">' + t('checking') + '</p>'
     call('getAvailability', state.store, date).then((res) => {
-      if (res.closed) { state.slots = []; $('slots').innerHTML = '<p class="note">' + esc(res.message) + '</p>'; return update() }
+      if (res.closed) { state.closedMsg = res.message; $('slots').innerHTML = '<p class="note">' + esc(tr(res.message)) + '</p>'; return update() }
       state.slots = res.slots
       renderSlots()
     }).catch((e) => { $('slots').innerHTML = '<p class="error">' + esc(errMsg(e)) + '</p>' })
@@ -361,10 +554,10 @@
   function renderSlots() {
     const people = Number($('people').value)
     $('slots').innerHTML = ''
-    if (!state.slots.length) { $('slots').innerHTML = '<p class="note">この日はネットでのご予約を承っておりません。</p>'; return update() }
+    if (!state.slots.length) { $('slots').innerHTML = '<p class="note">' + t('noOnline') + '</p>'; return update() }
     $('peopleErr').textContent = ''
     if (state.time && !state.slots.some((s) => s.time === state.time && !s.past && s.left >= people)) {
-      $('peopleErr').textContent = state.time + ' は ' + people + '名さまのお席がご用意できません。別の時間をお選びください。'
+      $('peopleErr').textContent = t('noSeat')(state.time, people)
       state.time = ''
     }
     state.slots.forEach((s) => {
@@ -372,7 +565,7 @@
       b.type = 'button'; b.className = 'chip'
       const ok = !s.past && s.left >= people
       b.disabled = !ok
-      const label = s.past ? '受付終了' : s.left === 0 ? '満席' : s.left < people ? '空きなし' : s.left <= 4 ? '残りわずか' : '空席あり'
+      const label = s.past ? t('sPast') : s.left === 0 ? t('sFull') : s.left < people ? t('sNo') : s.left <= 4 ? t('sFew') : t('sOk')
       b.innerHTML = s.time + '<small class="' + (ok && s.left <= 4 ? 'few' : '') + '">' + label + '</small>'
       b.setAttribute('aria-pressed', String(state.time === s.time))
       b.onclick = () => { state.time = s.time; renderSlots() }
@@ -388,7 +581,7 @@
     return {
       store: state.store, date: $('date').value, time: state.time, people: Number($('people').value),
       name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
-      note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value,
+      note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value, lang: state.lang,
     }
   }
   function update() {
@@ -397,17 +590,25 @@
   }
   ;['name', 'phone', 'email', 'note'].forEach((id) => $(id).addEventListener('input', update))
   $('agree').addEventListener('change', update)
-  $('phone').addEventListener('blur', () => { $('phoneErr').textContent = $('phone').value && !phoneOk($('phone').value) ? '電話番号をご確認ください（例：090-1234-5678）' : '' })
-  $('email').addEventListener('blur', () => { $('emailErr').textContent = $('email').value && !emailOk($('email').value) ? 'メールアドレスをご確認ください' : '' })
+  $('phone').addEventListener('blur', () => { $('phoneErr').textContent = $('phone').value && !phoneOk($('phone').value) ? t('badPhone') : '' })
+  $('email').addEventListener('blur', () => { $('emailErr').textContent = $('email').value && !emailOk($('email').value) ? t('badEmail') : '' })
 
   // ───── 確認 → 予約 ─────
+  function showSummary() {
+    const v = values()
+    const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), t('guestsSama')(v.people), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone], [t('kEmail'), v.email]]
+    if (v.note) rows.push([t('kNote'), v.note])
+    $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
+  }
+  function showDoneText() {
+    const v = values()
+    const sep = t('doneSep') || t('sep')
+    $('doneText').textContent = storeLabel(v.store) + sep + fmtDate(v.date) + ' ' + v.time + sep + t('guestsSama')(v.people)
+  }
   $('form').addEventListener('submit', (e) => {
     e.preventDefault()
     if ($('toConfirm').disabled) return
-    const v = values()
-    const rows = [['店舗', v.store, true], ['日時', jpDate(v.date) + '　' + v.time, true], ['人数', v.people + '名さま', true], ['お名前', v.name + ' さま'], ['電話番号', v.phone], ['メール', v.email]]
-    if (v.note) rows.push(['ご要望', v.note])
-    $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
+    showSummary()
     $('submitErr').textContent = ''
     $('form').hidden = true; $('lead').hidden = true; $('confirm').hidden = false
     window.scrollTo(0, 0)
@@ -415,15 +616,16 @@
   $('back').addEventListener('click', () => { $('confirm').hidden = true; $('form').hidden = false; $('lead').hidden = false })
   $('submit').addEventListener('click', () => {
     const v = values()
-    $('submit').disabled = true; $('submit').textContent = '送信しています…'
+    $('submit').disabled = true; $('submit').textContent = t('sending')
     call('reserve', v).then((res) => {
       $('doneId').textContent = res.id
-      $('doneText').textContent = v.store + '　' + jpDate(v.date) + ' ' + v.time + '　' + v.people + '名さま'
+      showDoneText()
       $('confirm').hidden = true; $('done').hidden = false
+      $('submit').disabled = false; $('submit').textContent = t('submit')
       window.scrollTo(0, 0)
     }).catch((e) => {
       $('submitErr').textContent = errMsg(e)
-      $('submit').disabled = false; $('submit').textContent = 'この内容で予約する'
+      $('submit').disabled = false; $('submit').textContent = t('submit')
       loadSlots()
     })
   })

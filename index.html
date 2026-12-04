@@ -25,6 +25,8 @@
   h1 { font-weight: 600; font-size: clamp(24px, 8vw, 34px); letter-spacing: .12em; margin: 0; line-height: 1.3; }
   /* 長い店名（例：Yakiniku Nandaimon Shinmachi）は少し小さく */
   h1.long { font-size: clamp(22px, 6.6vw, 30px); }
+  /* 英語の2行目（Reservation）は小さく、店名を引き立てる */
+  h1 .t2 { display: block; font-size: 15px; font-weight: 500; letter-spacing: .3em; color: var(--on-bg-sub); margin-top: 10px; text-transform: uppercase; }
   .rule { width: 32px; height: 1px; background: var(--on-bg); margin: 18px auto 14px; }
   .lead { color: var(--on-bg-sub); font-size: 14px; margin: 0; }
 
@@ -337,7 +339,7 @@
       submit: 'Confirm reservation', sending: 'Sending…', back: 'Go back and edit',
       doneTitle: 'Your reservation is confirmed', doneThanks: 'We look forward to welcoming you',
       doneMail: 'A confirmation email has been sent.<br>If you do not see it, please check your spam folder.<br>To change or cancel, please contact us by phone.',
-      title: (n) => esc(n) + '<br>Reservation', docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
+      title: (n) => esc(n) + '<span class="t2">Reservation</span>', docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
       policy: (fee) => 'For <b>same-day cancellations</b>, a cancellation fee of <b>¥' + fee.toLocaleString('en-US') + ' per person</b> will be charged.<br>To change or cancel your reservation, please contact us by phone as early as possible.',
       week: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], calTitle: (y, m) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y, prev: 'Previous month', next: 'Next month',
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
@@ -628,7 +630,7 @@
     // はじめの言語えらび：お店の名前を日本語と英語で出しておく
     // お店が決まっているときは「店名（改行）ご予約」
     $('pickName').innerHTML = fixedStore ? esc(fixedStore.label || fixedStore.name) + '<br>ご予約' : 'ご予約'
-    $('pickSub').textContent = fixedStore && fixedStore.en ? fixedStore.en : 'Reservation'
+    $('pickSub').textContent = 'Reservation'; $('pickSub').hidden = !!fixedStore
     if (params.lang) document.body.classList.remove('picking')
   }
   document.querySelectorAll('[data-pick]').forEach((b) => {

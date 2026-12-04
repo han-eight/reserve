@@ -23,6 +23,8 @@
   header { padding: 44px 0 30px; color: var(--on-bg); text-align: center; }
   .eyebrow { font-size: 11px; letter-spacing: .4em; color: var(--on-bg-sub); margin: 0 0 12px; }
   h1 { font-weight: 600; font-size: clamp(24px, 8vw, 34px); letter-spacing: .12em; margin: 0; line-height: 1.3; }
+  /* 長い店名（例：Yakiniku Nandaimon Shinmachi）は少し小さく */
+  h1.long { font-size: clamp(22px, 6.6vw, 30px); }
   .rule { width: 32px; height: 1px; background: var(--on-bg); margin: 18px auto 14px; }
   .lead { color: var(--on-bg-sub); font-size: 14px; margin: 0; }
 
@@ -473,8 +475,8 @@
   const demo = {
     getConfig() {
       const t = new Date(); const today = ymd(t); t.setDate(t.getDate() + 60)
-      const en = { 南大門: 'Nandaimon', 帆立家: 'Aomori Hotateya', 柿源: 'Kakigen' }
-      const label = { 帆立家: '青森 帆立家' }
+      const en = { 南大門: 'Yakiniku Nandaimon Shinmachi', 帆立家: 'Aomori Hotateya', 柿源: 'Unagi Kakigen' }
+      const label = { 南大門: '焼肉 南大門 新町店', 帆立家: '青森 帆立家', 柿源: 'うなぎの柿源' }
       return { stores: BUILTIN.stores.map((s) => Object.assign({}, s, { label: label[s.name] || s.name, en: en[s.name] })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
     },
     getAvailability() {
@@ -542,6 +544,7 @@
   function showTitle() {
     if (state.store) {
       $('title').textContent = t('title')(storeLabel(state.store))
+      $('title').classList.toggle('long', storeLabel(state.store).length > 12)
       document.title = t('docTitle')(storeLabel(state.store))
     } else {
       $('title').textContent = t('reserveOnly'); document.title = t('reserveOnly')
@@ -585,9 +588,9 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', label: '南大門', en: 'Nandaimon', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100 } },
+      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100 } },
       { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
-      { name: '柿源', label: '柿源', en: 'Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
+      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
   }

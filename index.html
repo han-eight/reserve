@@ -144,7 +144,9 @@
   .pick-list button[lang="zh-Hant"] { font-family: "Noto Serif TC", var(--sans); }
 
   /* 人数（大人・お子さま → 合計） */
-  .party { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .party { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+  .party-k { line-height: 1.4; }
+  .party-k small { font-size: 11px; letter-spacing: .02em; }
   .party-k { display: block; font-size: 13px; color: var(--sub); letter-spacing: .08em; margin-bottom: 4px; }
   .party-total { margin: 10px 2px 0; font-size: 13px; color: var(--sub); }
   .party-total b { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: .06em; margin-left: 6px; }
@@ -242,7 +244,7 @@
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
         <div><span class="party-k" data-t="adults">大人</span><select id="adults" aria-label="adults"></select></div>
-        <div><span class="party-k" data-t="kids">お子さま</span><select id="kids" aria-label="children"></select></div>
+        <div><span class="party-k"><span data-t="kids">お子さま</span><small data-t="kidsAge">（小学生以下）</small></span><select id="kids" aria-label="children"></select></div>
       </div>
       <input type="hidden" id="people" value="2">
       <p class="party-total" id="peopleTotal"></p>
@@ -350,7 +352,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
       pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
       guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
-      adults: '大人', kids: 'お子さま', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
+      adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
       bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
@@ -384,7 +386,7 @@
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
       pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
       guests: (n) => n + (n === 1 ? ' guest' : ' guests'), guestsSama: (n) => n + (n === 1 ? ' guest' : ' guests'), sama: (n) => n,
-      adults: 'Adults', kids: 'Children', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
+      adults: 'Adults', kids: 'Children', kidsAge: ' (12 and under)', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
       bigParty: (n) => 'For parties of ' + n + ' or more, please reserve by phone.',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
       noOnline: 'Online reservations are not available on this day.',
@@ -418,7 +420,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '儿童', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
+      adults: '成人', kids: '儿童', kidsAge: '（小学生及以下）', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
       bigParty: (n) => n + '位及以上请致电预约。',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
       noOnline: '当天不接受网上预约。',
@@ -452,7 +454,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '兒童', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
+      adults: '成人', kids: '兒童', kidsAge: '（小學生及以下）', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
       bigParty: (n) => n + '位以上請來電預約。',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
       noOnline: '當天不接受網路預約。',

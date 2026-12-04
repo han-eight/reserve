@@ -124,16 +124,45 @@
   html[lang="zh-Hant"] { --sans: "Noto Serif TC", "Noto Serif JP", serif; }
   html[lang="en"] .step, html[lang="en"] h1, html[lang="en"] .btn, html[lang="en"] .done h2 { letter-spacing: .06em; }
 
+  /* はじめの言語えらび */
+  .pick { display: none; min-height: 100vh; min-height: 100svh; padding: 0 0 40px; flex-direction: column; justify-content: center; text-align: center; color: var(--on-bg); }
+  .picking .pick { display: flex; }
+  .picking .langs, .picking header, .picking form, .picking .tel { display: none; }
+  .pick .eyebrow { margin-bottom: 14px; }
+  .pick h1 { margin-bottom: 6px; }
+  .pick .sub { color: var(--on-bg-sub); font-size: 14px; letter-spacing: .08em; margin: 0; min-height: 1.7em; }
+  .pick .rule { margin: 22px auto 28px; }
+  .pick .ask { color: var(--on-bg-sub); font-size: 13px; line-height: 2; letter-spacing: .06em; margin: 0 0 18px; }
+  .pick-list { display: grid; gap: 10px; max-width: 320px; width: 100%; margin: 0 auto; }
+  .pick-list button { font: inherit; font-size: 18px; letter-spacing: .1em; padding: 16px; border: 1px solid var(--on-bg-line); border-radius: 2px; background: transparent; color: var(--on-bg); cursor: pointer; transition: background .2s, color .2s; }
+  .pick-list button:hover, .pick-list button:focus-visible { background: var(--paper); color: var(--ink); outline: none; }
+  .pick-list button[lang="zh-Hans"] { font-family: "Noto Serif SC", var(--sans); }
+  .pick-list button[lang="zh-Hant"] { font-family: "Noto Serif TC", var(--sans); }
+
   /* 言語の切り替え */
   .langs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; padding: 16px 0 0; }
   .langs button { font: inherit; font-size: 13px; letter-spacing: .06em; background: none; border: 0; border-bottom: 1px solid transparent; color: var(--on-bg-sub); padding: 4px 2px; cursor: pointer; }
   .langs button[aria-pressed="true"] { color: var(--on-bg); border-bottom-color: var(--on-bg); }
 </style>
 </head>
-<body class="loading">
+<body class="loading picking">
 <div class="loader" aria-label="Loading"><i></i><i></i><i></i></div>
 <div id="demo" class="demo" hidden>PREVIEW — お試し表示です（本物の予約は入りません）</div>
 <div class="wrap">
+  <!-- はじめに言語を選ぶ画面（?lang=en のようにリンクで決まっているときは出さない） -->
+  <section class="pick" id="pick">
+    <p class="eyebrow">ONLINE RESERVATION</p>
+    <h1 id="pickName"></h1>
+    <p class="sub" id="pickSub"></p>
+    <div class="rule"></div>
+    <p class="ask">言語をお選びください<br>Please select your language<br>请选择语言・請選擇語言</p>
+    <div class="pick-list">
+      <button type="button" data-pick="ja" lang="ja">日本語</button>
+      <button type="button" data-pick="en" lang="en">English</button>
+      <button type="button" data-pick="zh-Hans" lang="zh-Hans">简体中文</button>
+      <button type="button" data-pick="zh-Hant" lang="zh-Hant">繁體中文</button>
+    </div>
+  </section>
   <nav class="langs" id="langs" aria-label="Language">
     <button type="button" data-lang="ja">日本語</button>
     <button type="button" data-lang="en">English</button>
@@ -387,9 +416,9 @@
     },
     getAvailability() {
       const slots = []
-      for (let m = 17 * 60; m <= 21 * 60; m += 30) {
+      for (let m = 17 * 60; m <= 21 * 60; m += 120) {
         const time = String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
-        slots.push({ time, left: time === '19:00' ? 0 : time === '18:30' ? 3 : 20, past: false })
+        slots.push({ time, left: time === '21:00' ? 0 : time === '19:00' ? 3 : 20, past: false })
       }
       return { closed: false, slots }
     },
@@ -502,7 +531,14 @@
     }
     setLang(pickLang(params))
     if (fixedStore) selectStore(fixedStore.name)
+    // はじめの言語えらび：お店の名前を日本語と英語で出しておく
+    $('pickName').textContent = fixedStore ? fixedStore.label || fixedStore.name : 'ご予約'
+    $('pickSub').textContent = fixedStore && fixedStore.en ? fixedStore.en : 'Reservation'
+    if (params.lang) document.body.classList.remove('picking')
   }
+  document.querySelectorAll('[data-pick]').forEach((b) => {
+    b.onclick = () => { setLang(b.dataset.pick); document.body.classList.remove('picking'); window.scrollTo(0, 0) }
+  })
   // Googleから受け取った最新の設定が、ページの中のものと違っていたら差しかえる
   function applyServerConfig(config) {
     if (JSON.stringify(config) === JSON.stringify(state.config)) return

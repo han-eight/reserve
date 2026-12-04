@@ -460,34 +460,72 @@
   }
 
   // ───── はじめ ─────
-  Promise.all([call('getConfig'), urlParams()]).then(([config, params]) => {
-    state.config = config
-    $('demo').hidden = isGas || isApi
-    state.view = config.minDate.slice(0, 7)
+  // お店の設定は、このページの中にも同じものを持っておく（Googleの返事を待たずに、すぐ画面を出すため）。
+  // 開いたあとでGoogleから最新の設定を受け取り、違っていたらそちらに差しかえる。
+  // Code.gs の STORES・DAYS_AHEAD・CLOSED_DATES・CANCEL_FEE_PER_PERSON を変えたら、ここも合わせると表示が速いまま。
+  const BUILTIN = {
+    stores: [
+      { name: '南大門', label: '南大門', en: 'Nandaimon', maxPartySize: 8, closedWeekdays: [], phone: '' },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '' },
+      { name: '柿源', label: '柿源', en: 'Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '' },
+    ],
+    daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
+  }
+  function jstToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) }
+  function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)) }
+  function builtinConfig() {
+    const today = jstToday()
+    return { stores: BUILTIN.stores, minDate: today, maxDate: addDays(today, BUILTIN.daysAhead), closedDates: BUILTIN.closedDates, cancelFeePerPerson: BUILTIN.cancelFeePerPerson }
+  }
 
+  let fixedStore = null
+  function buildStoreChips() {
+    $('stores').innerHTML = ''
+    state.config.stores.forEach((s) => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.dataset.store = s.name; b.setAttribute('aria-pressed', String(s.name === state.store))
+      b.onclick = () => selectStore(s.name)
+      $('stores').appendChild(b)
+    })
+  }
+  function start(config, params) {
+    state.config = config
+    state.view = config.minDate.slice(0, 7)
     // ?store=帆立家 のように開くと、そのお店に決まった画面になる（Googleマップやインスタのリンク用）
-    const fixed = config.stores.find((s) => s.name === params.store || s.en === params.store)
-    if (fixed) {
+    fixedStore = config.stores.find((s) => s.name === params.store || s.en === params.store) || null
+    if (fixedStore) {
       $('storeCard').hidden = true
       document.querySelectorAll('#form .step .n').forEach((el, i) => { if (i > 0) el.textContent = String(i).padStart(2, '0') })
-      state.store = fixed.name
+      state.store = fixedStore.name
     } else {
-      config.stores.forEach((s) => {
-        const b = document.createElement('button')
-        b.type = 'button'; b.className = 'chip'; b.dataset.store = s.name; b.setAttribute('aria-pressed', 'false')
-        b.onclick = () => selectStore(s.name)
-        $('stores').appendChild(b)
-      })
+      buildStoreChips()
     }
     setLang(pickLang(params))
-    if (fixed) selectStore(fixed.name)
-    reveal()
-  }).catch((e) => { setLang(state.lang); $('formErr').textContent = t('loadErr') + errMsg(e); reveal() })
+    if (fixedStore) selectStore(fixedStore.name)
+  }
+  // Googleから受け取った最新の設定が、ページの中のものと違っていたら差しかえる
+  function applyServerConfig(config) {
+    if (JSON.stringify(config) === JSON.stringify(state.config)) return
+    state.config = config
+    if (state.store && !storeConf()) state.store = ''
+    if (!fixedStore) buildStoreChips()
+    if (state.view < config.minDate.slice(0, 7)) state.view = config.minDate.slice(0, 7)
+    if ($('date').value && dayClosed($('date').value)) { setDate(''); loadSlots() }
+    setLang(state.lang)
+  }
   function reveal() {
+    // フォントを待つのは最大0.8秒まで（それ以上は待たずに出す）
     const wait = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    Promise.race([wait, new Promise((r) => setTimeout(r, 1500))]).then(() => document.body.classList.remove('loading'))
+    Promise.race([wait, new Promise((r) => setTimeout(r, 800))]).then(() => document.body.classList.remove('loading'))
   }
   setLang(pickLang(Object.fromEntries(new URLSearchParams(location.search))))
+  urlParams().then((params) => {
+    $('demo').hidden = isGas || isApi
+    start(builtinConfig(), params)
+    reveal()
+    // 裏で最新の設定を受け取る（Google側を起こしておく役目もあり、このあとの空き確認が速くなる）
+    call('getConfig').then(applyServerConfig).catch(() => {})
+  }).catch((e) => { $('formErr').textContent = t('loadErr') + errMsg(e); reveal() })
 
   function selectStore(name) {
     state.store = name
@@ -554,13 +592,20 @@
   }
 
   // ───── 時間の空き ─────
+  const availCache = {}
   function loadSlots() {
     state.time = ''; state.slots = []; state.closedMsg = ''
     const date = $('date').value
     if (!state.store) { $('slots').innerHTML = '<p class="note">' + t('needStore') + '</p>'; return update() }
     if (!date) { $('slots').innerHTML = '<p class="note">' + t('needDate') + '</p>'; return update() }
+    const key = state.store + ' ' + date
+    const hit = availCache[key]
+    if (!hit || Date.now() - hit.at > 30000) availCache[key] = { at: Date.now(), p: call('getAvailability', state.store, date) }
+    const p = availCache[key].p
+    p.catch(() => { delete availCache[key] })
     $('slots').innerHTML = '<p class="note">' + t('checking') + '</p>'
-    call('getAvailability', state.store, date).then((res) => {
+    p.then((res) => {
+      if (key !== state.store + ' ' + $('date').value) return
       if (res.closed) { state.closedMsg = res.message; $('slots').innerHTML = '<p class="note">' + esc(tr(res.message)) + '</p>'; return update() }
       state.slots = res.slots
       renderSlots()
@@ -636,12 +681,14 @@
     const v = values()
     $('submit').disabled = true; $('submit').textContent = t('sending')
     call('reserve', v).then((res) => {
+      Object.keys(availCache).forEach((k) => delete availCache[k])
       $('doneId').textContent = res.id
       showDoneText()
       $('confirm').hidden = true; $('done').hidden = false
       $('submit').disabled = false; $('submit').textContent = t('submit')
       window.scrollTo(0, 0)
     }).catch((e) => {
+      Object.keys(availCache).forEach((k) => delete availCache[k])
       $('submitErr').textContent = errMsg(e)
       $('submit').disabled = false; $('submit').textContent = t('submit')
       loadSlots()

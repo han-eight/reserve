@@ -22,7 +22,7 @@
 
   header { padding: 44px 0 30px; color: var(--on-bg); text-align: center; }
   .eyebrow { font-size: 11px; letter-spacing: .4em; color: var(--on-bg-sub); margin: 0 0 12px; }
-  h1 { font-weight: 600; font-size: 34px; letter-spacing: .12em; margin: 0; line-height: 1.3; }
+  h1 { font-weight: 600; font-size: clamp(24px, 8vw, 34px); letter-spacing: .12em; margin: 0; line-height: 1.3; }
   .rule { width: 32px; height: 1px; background: var(--on-bg); margin: 18px auto 14px; }
   .lead { color: var(--on-bg-sub); font-size: 14px; margin: 0; }
 
@@ -110,6 +110,16 @@
   .tel { font-size: 13px; color: var(--on-bg-sub); text-align: center; margin-top: 28px; letter-spacing: .06em; }
   .tel a { color: var(--on-bg); text-decoration: none; border-bottom: 1px solid var(--on-bg-line); font-size: 17px; letter-spacing: .1em; }
   [hidden] { display: none !important; }
+  /* 読み込み中：中身を隠して、点だけ出す */
+  .loading .wrap { visibility: hidden; }
+  .wrap { animation: fadein .35s ease; }
+  .loading .wrap { animation: none; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .loader { display: none; position: fixed; inset: 0; place-content: center; grid-auto-flow: column; gap: 8px; }
+  .loading .loader { display: grid; }
+  .loader i { width: 6px; height: 6px; border-radius: 50%; background: var(--on-bg-sub); animation: blink 1.2s infinite ease-in-out; }
+  .loader i:nth-child(2) { animation-delay: .2s; } .loader i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
   html[lang="zh-Hans"] { --sans: "Noto Serif SC", "Noto Serif JP", serif; }
   html[lang="zh-Hant"] { --sans: "Noto Serif TC", "Noto Serif JP", serif; }
   html[lang="en"] .step, html[lang="en"] h1, html[lang="en"] .btn, html[lang="en"] .done h2 { letter-spacing: .06em; }
@@ -120,7 +130,8 @@
   .langs button[aria-pressed="true"] { color: var(--on-bg); border-bottom-color: var(--on-bg); }
 </style>
 </head>
-<body>
+<body class="loading">
+<div class="loader" aria-label="Loading"><i></i><i></i><i></i></div>
 <div id="demo" class="demo" hidden>PREVIEW — お試し表示です（本物の予約は入りません）</div>
 <div class="wrap">
   <nav class="langs" id="langs" aria-label="Language">
@@ -370,8 +381,9 @@
   const demo = {
     getConfig() {
       const t = new Date(); const today = ymd(t); t.setDate(t.getDate() + 60)
-      const en = { 南大門: 'Nandaimon', 帆立家: 'Hotateya', 柿源: 'Kakigen' }
-      return { stores: ['南大門', '帆立家', '柿源'].map((name) => ({ name, en: en[name], maxPartySize: 8, closedWeekdays: [], phone: '' })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
+      const en = { 南大門: 'Nandaimon', 帆立家: 'Aomori Hotateya', 柿源: 'Kakigen' }
+      const label = { 帆立家: '青森 帆立家' }
+      return { stores: ['南大門', '帆立家', '柿源'].map((name) => ({ name, label: label[name] || name, en: en[name], maxPartySize: 8, closedWeekdays: [], phone: '' })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
     },
     getAvailability() {
       const slots = []
@@ -391,7 +403,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
   function storeConf() { return state.config.stores.find((s) => s.name === state.store) }
   // 英語ではお店の名前をローマ字で出す（中国語は漢字のまま）
-  function storeLabel(name) { const s = state.config && state.config.stores.find((x) => x.name === name); return state.lang === 'en' && s && s.en ? s.en : name }
+  function storeLabel(name) { const s = state.config && state.config.stores.find((x) => x.name === name); if (!s) return name; return state.lang === 'en' && s.en ? s.en : s.label || name }
   // 日本の番号（0から）か、海外の番号（+国番号から）
   const phoneOk = (v) => { const p = v.trim().replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return /^0\d{9,10}$/.test(p) || /^\+\d{8,15}$/.test(p) }
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
@@ -469,7 +481,12 @@
     }
     setLang(pickLang(params))
     if (fixed) selectStore(fixed.name)
-  }).catch((e) => { setLang(state.lang); $('formErr').textContent = t('loadErr') + errMsg(e) })
+    reveal()
+  }).catch((e) => { setLang(state.lang); $('formErr').textContent = t('loadErr') + errMsg(e); reveal() })
+  function reveal() {
+    const wait = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
+    Promise.race([wait, new Promise((r) => setTimeout(r, 1500))]).then(() => document.body.classList.remove('loading'))
+  }
   setLang(pickLang(Object.fromEntries(new URLSearchParams(location.search))))
 
   function selectStore(name) {
@@ -603,7 +620,8 @@
   function showDoneText() {
     const v = values()
     const sep = t('doneSep') || t('sep')
-    $('doneText').textContent = storeLabel(v.store) + sep + fmtDate(v.date) + ' ' + v.time + sep + t('guestsSama')(v.people)
+    // 店名・日時・人数のそれぞれは途中で折り返さない
+    $('doneText').innerHTML = [storeLabel(v.store), fmtDate(v.date) + ' ' + v.time, t('guestsSama')(v.people)].map((x) => '<span style="white-space:nowrap">' + esc(x) + '</span>').join(sep)
   }
   $('form').addEventListener('submit', (e) => {
     e.preventDefault()

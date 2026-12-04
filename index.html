@@ -242,7 +242,7 @@
         <div class="expand" id="courseBox"><div>
           <div class="courses" id="courses"></div>
           <label class="check drink" id="drinkRow"><input type="checkbox" id="drink"><span id="drinkText"></span></label>
-          <p class="note" data-t="courseNote">コースはご予約の人数分をご用意します。</p>
+          <p class="note" data-t="courseNote">コースは大人の人数分をご用意します。お子さまのお料理は、当日お店でご注文ください。</p>
         </div></div>
       </div>
     </div>
@@ -334,11 +334,11 @@
       kStore: '店舗', kWhen: '日時', kPeople: '人数', kName: 'お名前', kPhone: '電話番号', kEmail: 'メール', kNote: 'ご要望',
       loadErr: '読み込めませんでした：', netErr: '通信できませんでした。電波のよい所でもう一度お試しください。',
       tel: 'お電話でのご予約・ご相談', sep: '　',
-      plan: 'ご予約の内容', planSeat: '席のみ予約', planCourse: 'コース予約', courseNote: 'コースはご予約の人数分をご用意します。',
+      plan: 'ご予約の内容', planSeat: '席のみ予約', planCourse: 'コース予約', courseNote: 'コースは大人の人数分をご用意します。お子さまのお料理は、当日お店でご注文ください。',
       yen: (n) => n.toLocaleString('ja-JP') + '円', perPerson: '1名さま・税込', kPlan: 'ご予約', seatOnly: '席のみ',
-      courseLine: (name, price, n) => name + '（' + price + ' × ' + n + '名さま・税込）',
-      courseRule: (r) => [r.minPeople ? r.minPeople + '名さまから' : '', r.daysBefore ? (r.daysBefore === 1 ? '前日' : r.daysBefore + '日前') + 'まで' : ''].filter(Boolean).join('・'),
-      courseNoPeople: (n) => 'コースは' + n + '名さまからです。', courseNoDate: (d) => 'コースのご予約は' + (d === 1 ? '前日' : d + '日前') + 'までです。この日は席のみ承ります。',
+      courseLine: (name, price, n) => name + '（' + price + ' × 大人' + n + '名さま・税込）',
+      courseRule: (r) => [r.minPeople ? '大人' + r.minPeople + '名さまから' : '', r.daysBefore ? (r.daysBefore === 1 ? '前日' : r.daysBefore + '日前') + 'まで' : ''].filter(Boolean).join('・'),
+      courseNoPeople: (n) => 'コースは大人' + n + '名さまからです。', courseNoDate: (d) => 'コースのご予約は' + (d === 1 ? '前日' : d + '日前') + 'までです。この日は席のみ承ります。',
       drink: (m, p) => '飲み放題（' + m + '分）を付ける　＋' + p + '／1名さま', withDrink: (m) => '＋飲み放題' + m + '分',
     },
     en: {
@@ -367,11 +367,11 @@
       kStore: 'Restaurant', kWhen: 'Date & time', kPeople: 'Guests', kName: 'Name', kPhone: 'Phone', kEmail: 'Email', kNote: 'Requests',
       loadErr: 'Could not load: ', netErr: 'Connection failed. Please try again where the signal is better.',
       tel: 'Reservations & inquiries by phone', sep: ' ', doneSep: '  ·  ',
-      plan: 'Booking type', planSeat: 'Table only', planCourse: 'Course meal', courseNote: 'The course is prepared for every guest in your party.',
+      plan: 'Booking type', planSeat: 'Table only', planCourse: 'Course meal', courseNote: 'The course is prepared for each adult. Please order children\'s meals at the restaurant.',
       yen: (n) => '¥' + n.toLocaleString('en-US'), perPerson: 'per person, tax incl.', kPlan: 'Booking', seatOnly: 'Table only',
-      courseLine: (name, price, n) => name + ' (' + price + ' × ' + n + ', tax incl.)',
-      courseRule: (r) => [r.minPeople ? r.minPeople + '+ guests' : '', r.daysBefore ? 'book ' + (r.daysBefore === 1 ? 'by the day before' : r.daysBefore + ' days ahead') : ''].filter(Boolean).join(', '),
-      courseNoPeople: (n) => 'Course meals are for ' + n + ' or more guests.', courseNoDate: (d) => 'Course meals must be booked ' + (d === 1 ? 'by the day before' : d + ' days ahead') + '. Table only is available for this date.',
+      courseLine: (name, price, n) => name + ' (' + price + ' × ' + n + (n === 1 ? ' adult' : ' adults') + ', tax incl.)',
+      courseRule: (r) => [r.minPeople ? r.minPeople + '+ adults' : '', r.daysBefore ? 'book ' + (r.daysBefore === 1 ? 'by the day before' : r.daysBefore + ' days ahead') : ''].filter(Boolean).join(', '),
+      courseNoPeople: (n) => 'Course meals are for ' + n + ' or more adults.', courseNoDate: (d) => 'Course meals must be booked ' + (d === 1 ? 'by the day before' : d + ' days ahead') + '. Table only is available for this date.',
       drink: (m, p) => 'Add all-you-can-drink (' + m + ' min)  +' + p + ' per person', withDrink: (m) => ' + all-you-can-drink (' + m + ' min)',
     },
     'zh-Hans': {
@@ -400,11 +400,11 @@
       kStore: '店铺', kWhen: '日期时间', kPeople: '人数', kName: '姓名', kPhone: '电话', kEmail: '邮箱', kNote: '备注',
       loadErr: '无法加载：', netErr: '网络连接失败，请在信号良好的地方重试。',
       tel: '电话预约・咨询', sep: '　',
-      plan: '预约类型', planSeat: '仅订座', planCourse: '套餐预约', courseNote: '套餐按预约人数准备。',
+      plan: '预约类型', planSeat: '仅订座', planCourse: '套餐预约', courseNote: '套餐按成人人数准备。儿童餐请到店后点餐。',
       yen: (n) => n.toLocaleString('en-US') + '日元', perPerson: '每位・含税', kPlan: '预约内容', seatOnly: '仅订座',
-      courseLine: (name, price, n) => name + '（' + price + ' × ' + n + '位・含税）',
-      courseRule: (r) => [r.minPeople ? r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '预约' : ''].filter(Boolean).join('・'),
-      courseNoPeople: (n) => '套餐' + n + '位起订。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天预约。当天仅接受订座。',
+      courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含税）',
+      courseRule: (r) => [r.minPeople ? '成人' + r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '预约' : ''].filter(Boolean).join('・'),
+      courseNoPeople: (n) => '套餐成人' + n + '位起订。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天预约。当天仅接受订座。',
       drink: (m, p) => '加畅饮（' + m + '分钟）　每位 +' + p, withDrink: (m) => '＋畅饮' + m + '分钟',
     },
     'zh-Hant': {
@@ -433,11 +433,11 @@
       kStore: '店鋪', kWhen: '日期時間', kPeople: '人數', kName: '姓名', kPhone: '電話', kEmail: '郵件', kNote: '備註',
       loadErr: '無法載入：', netErr: '網路連線失敗，請在訊號良好的地方重試。',
       tel: '電話預約・諮詢', sep: '　',
-      plan: '預約類型', planSeat: '僅訂位', planCourse: '套餐預約', courseNote: '套餐按預約人數準備。',
+      plan: '預約類型', planSeat: '僅訂位', planCourse: '套餐預約', courseNote: '套餐按成人人數準備。兒童餐請到店後點餐。',
       yen: (n) => n.toLocaleString('en-US') + '日圓', perPerson: '每位・含稅', kPlan: '預約內容', seatOnly: '僅訂位',
-      courseLine: (name, price, n) => name + '（' + price + ' × ' + n + '位・含稅）',
-      courseRule: (r) => [r.minPeople ? r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '預約' : ''].filter(Boolean).join('・'),
-      courseNoPeople: (n) => '套餐' + n + '位起訂。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天預約。當天僅接受訂位。',
+      courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含稅）',
+      courseRule: (r) => [r.minPeople ? '成人' + r.minPeople + '位起' : '', r.daysBefore ? (r.daysBefore === 1 ? '需提前一天' : '需提前' + r.daysBefore + '天') + '預約' : ''].filter(Boolean).join('・'),
+      courseNoPeople: (n) => '套餐成人' + n + '位起訂。', courseNoDate: (d) => '套餐需提前' + (d === 1 ? '一' : d) + '天預約。當天僅接受訂位。',
       drink: (m, p) => '加暢飲（' + m + '分鐘）　每位 +' + p, withDrink: (m) => '＋暢飲' + m + '分鐘',
     },
   }
@@ -455,7 +455,7 @@
     [/^(\d+)名さまを超えるご予約は/, { en: 'For parties of more than $1, please reserve by phone.', 'zh-Hans': '超过 $1 位请致电预约。', 'zh-Hant': '超過 $1 位請來電預約。' }],
     [/^予約の空きを確かめられませんでした/, { en: 'We could not check availability. Please call us.', 'zh-Hans': '无法确认空位，请致电咨询。', 'zh-Hant': '無法確認空位，請來電洽詢。' }],
     [/^席のみ予約かコース予約か/, { en: 'Please choose table only or a course meal.', 'zh-Hans': '请选择仅订座或套餐预约。', 'zh-Hant': '請選擇僅訂位或套餐預約。' }],
-    [/^コースは(\d+)名さまから/, { en: 'Course meals are for $1 or more guests.', 'zh-Hans': '套餐$1位起订。', 'zh-Hant': '套餐$1位起訂。' }],
+    [/^コースは大人(\d+)名さまから/, { en: 'Course meals are for $1 or more adults.', 'zh-Hans': '套餐成人$1位起订。', 'zh-Hant': '套餐成人$1位起訂。' }],
     [/^コースのご予約は/, { en: 'Course meals must be booked in advance. Please choose table only.', 'zh-Hans': '套餐需提前预约，请选择仅订座。', 'zh-Hant': '套餐需提前預約，請選擇僅訂位。' }],
     [/^コースを選んで/, { en: 'Please choose a course.', 'zh-Hans': '请选择套餐。', 'zh-Hant': '請選擇套餐。' }],
     [/^通信できませんでした/, { en: T.en.netErr, 'zh-Hans': T['zh-Hans'].netErr, 'zh-Hant': T['zh-Hant'].netErr }],
@@ -724,7 +724,7 @@
   function courseBlock() {
     const r = (storeConf() || {}).courseRule || {}
     const people = Number($('people').value), date = $('date').value
-    if (r.minPeople && people < r.minPeople) return t('courseNoPeople')(r.minPeople)
+    if (r.minPeople && Number($('adults').value) < r.minPeople) return t('courseNoPeople')(r.minPeople)
     if (r.daysBefore && date && date < addDays(state.config.minDate, r.daysBefore)) return t('courseNoDate')(r.daysBefore)
     return ''
   }
@@ -761,7 +761,7 @@
     if (v.plan === 'seat') return t('seatOnly')
     const c = storeCourses().find((x) => x.id === v.course)
     const d = v.drink && storeConf().drink
-    return c ? t('courseLine')(courseName(c) + (d ? t('withDrink')(d.minutes) : ''), t('yen')(c.price + (d ? d.price : 0)), v.people) : ''
+    return c ? t('courseLine')(courseName(c) + (d ? t('withDrink')(d.minutes) : ''), t('yen')(c.price + (d ? d.price : 0)), v.adults) : ''
   }
 
   // ───── 月のカレンダー ─────

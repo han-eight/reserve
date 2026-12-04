@@ -143,6 +143,12 @@
   .pick-list button[lang="zh-Hans"] { font-family: "Noto Serif SC", var(--sans); }
   .pick-list button[lang="zh-Hant"] { font-family: "Noto Serif TC", var(--sans); }
 
+  /* 人数（大人・お子さま → 合計） */
+  .party { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .party-k { display: block; font-size: 13px; color: var(--sub); letter-spacing: .08em; margin-bottom: 4px; }
+  .party-total { margin: 10px 2px 0; font-size: 13px; color: var(--sub); }
+  .party-total b { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: .06em; margin-left: 6px; }
+
   /* 席のみ／コース（コースのあるお店だけ） */
   .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .plans .chip { font-size: 17px; letter-spacing: .1em; padding: 14px 6px; }
@@ -217,8 +223,13 @@
       <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
       <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
-      <label for="people"><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
-      <select id="people" required></select>
+      <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
+      <div class="party">
+        <div><span class="party-k" data-t="adults">大人</span><select id="adults" aria-label="adults"></select></div>
+        <div><span class="party-k" data-t="kids">お子さま</span><select id="kids" aria-label="children"></select></div>
+      </div>
+      <input type="hidden" id="people" value="2">
+      <p class="party-total" id="peopleTotal"></p>
       <div class="field-error" id="peopleErr"></div>
       <p class="note" id="bigParty"></p>
       <div id="planBox" hidden>
@@ -313,6 +324,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
       pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
       guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
+      adults: '大人', kids: 'お子さま', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
       bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
@@ -345,6 +357,7 @@
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
       pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
       guests: (n) => n + (n === 1 ? ' guest' : ' guests'), guestsSama: (n) => n + (n === 1 ? ' guest' : ' guests'), sama: (n) => n,
+      adults: 'Adults', kids: 'Children', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
       bigParty: (n) => 'For parties of ' + n + ' or more, please reserve by phone.',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
       noOnline: 'Online reservations are not available on this day.',
@@ -377,6 +390,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
+      adults: '成人', kids: '儿童', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
       bigParty: (n) => n + '位及以上请致电预约。',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
       noOnline: '当天不接受网上预约。',
@@ -409,6 +423,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
+      adults: '成人', kids: '兒童', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
       bigParty: (n) => n + '位以上請來電預約。',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
       noOnline: '當天不接受網路預約。',
@@ -673,12 +688,33 @@
     loadSlots()
   }
 
+  // 大人とお子さまを選ぶと、合計の人数を出す（合計がネットで受ける上限を超えないように、選べる数をしぼる）
+  let partyMax = 8
   function fillPeople(max) {
-    const prev = Number($('people').value) || 2
-    $('people').innerHTML = ''
-    for (let i = 1; i <= max; i++) $('people').add(new Option(t('guests')(i), String(i)))
-    $('people').value = String(Math.min(prev, max))
+    partyMax = max
     $('bigParty').textContent = t('bigParty')(max + 1)
+    renderParty()
+  }
+  function fillSelect(el, from, to, val, label) {
+    el.innerHTML = ''
+    for (let i = from; i <= to; i++) el.add(new Option(label(i), String(i)))
+    el.value = String(Math.max(from, Math.min(val, to)))
+  }
+  function renderParty() {
+    let a = Number($('adults').value) || 2, k = Number($('kids').value) || 0
+    a = Math.min(a, partyMax); k = Math.min(k, partyMax - a)
+    fillSelect($('adults'), 1, partyMax - k, a, t('guests'))
+    fillSelect($('kids'), 0, partyMax - a, k, t('guests'))
+    $('people').value = String(a + k)
+    $('peopleTotal').innerHTML = t('total') + '<b>' + esc(t('guestsSama')(a + k)) + '</b>'
+  }
+  function partyChanged() { renderParty(); renderPlan(); if (state.slots.length) renderSlots(); else update() }
+  $('adults').addEventListener('change', partyChanged)
+  $('kids').addEventListener('change', partyChanged)
+  function peopleText(v) {
+    if (!v.kids) return t('guestsSama')(v.people)
+    const [l, r] = state.lang === 'en' ? [' (', ')'] : ['（', '）']
+    return t('guestsSama')(v.people) + l + t('breakdown')(v.adults, v.kids) + r
   }
 
   // ───── 席のみ／コース（コースのあるお店だけ出す） ─────
@@ -818,12 +854,12 @@
     update()
   }
 
-  $('people').addEventListener('change', () => { renderPlan(); if (state.slots.length) renderSlots(); else update() })
 
   // ───── 入力のチェック ─────
   function values() {
     return {
       store: state.store, date: $('date').value, time: state.time, people: Number($('people').value),
+      adults: Number($('adults').value), kids: Number($('kids').value),
       name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
       note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value, lang: state.lang,
       plan: state.plan, course: state.plan === 'course' ? state.course : '', drink: state.plan === 'course' && state.drink,
@@ -842,7 +878,7 @@
   // ───── 確認 → 予約 ─────
   function showSummary() {
     const v = values()
-    const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), t('guestsSama')(v.people), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone], [t('kEmail'), v.email]]
+    const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), peopleText(v), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone], [t('kEmail'), v.email]]
     if (v.plan) rows.splice(3, 0, [t('kPlan'), planText(v), true])
     if (v.note) rows.push([t('kNote'), v.note])
     $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
@@ -851,7 +887,7 @@
     const v = values()
     const sep = t('doneSep') || t('sep')
     // 店名・日時・人数のそれぞれは途中で折り返さない
-    $('doneText').innerHTML = [storeLabel(v.store), fmtDate(v.date) + ' ' + v.time, t('guestsSama')(v.people)].concat(v.course ? [courseName(storeCourses().find((c) => c.id === v.course))] : []).map((x) => '<span style="white-space:nowrap">' + esc(x) + '</span>').join(sep)
+    $('doneText').innerHTML = [storeLabel(v.store), fmtDate(v.date) + ' ' + v.time, peopleText(v)].concat(v.course ? [courseName(storeCourses().find((c) => c.id === v.course))] : []).map((x) => '<span style="white-space:nowrap">' + esc(x) + '</span>').join(sep)
   }
   $('form').addEventListener('submit', (e) => {
     e.preventDefault()

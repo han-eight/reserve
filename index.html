@@ -305,7 +305,7 @@
       submit: 'この内容で予約する', sending: '送信しています…', back: '戻って修正する',
       doneTitle: 'ご予約を承りました', doneThanks: 'ご来店を心よりお待ちしております',
       doneMail: '確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。',
-      title: (n) => n + '　ご予約', docTitle: (n) => n + '｜ご予約', reserveOnly: 'ご予約',
+      title: (n) => esc(n) + '<br>ご予約', docTitle: (n) => n + '｜ご予約', reserveOnly: 'ご予約',
       policy: (fee) => 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + fee.toLocaleString('ja-JP') + '円</b> のキャンセル料を頂戴いたします。<br>ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。',
       week: '日月火水木金土', calTitle: (y, m) => y + '年 ' + m + '月', prev: '前の月', next: '次の月',
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
@@ -337,7 +337,7 @@
       submit: 'Confirm reservation', sending: 'Sending…', back: 'Go back and edit',
       doneTitle: 'Your reservation is confirmed', doneThanks: 'We look forward to welcoming you',
       doneMail: 'A confirmation email has been sent.<br>If you do not see it, please check your spam folder.<br>To change or cancel, please contact us by phone.',
-      title: (n) => n, docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
+      title: (n) => esc(n) + '<br>Reservation', docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
       policy: (fee) => 'For <b>same-day cancellations</b>, a cancellation fee of <b>¥' + fee.toLocaleString('en-US') + ' per person</b> will be charged.<br>To change or cancel your reservation, please contact us by phone as early as possible.',
       week: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], calTitle: (y, m) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y, prev: 'Previous month', next: 'Next month',
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
@@ -369,7 +369,7 @@
       submit: '确认预约', sending: '正在提交…', back: '返回修改',
       doneTitle: '预约成功', doneThanks: '期待您的光临',
       doneMail: '确认邮件已发送。<br>如未收到，请检查垃圾邮件文件夹。<br>如需更改或取消，请致电联系我们。',
-      title: (n) => n + '　预约', docTitle: (n) => n + '｜预约', reserveOnly: '预约',
+      title: (n) => esc(n) + '<br>预约', docTitle: (n) => n + '｜预约', reserveOnly: '预约',
       policy: (fee) => '<b>到店当天取消</b>预约，将收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日元</b>的取消费。<br>如需更改或取消预约，请尽早致电联系我们。',
       week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上个月', next: '下个月',
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
@@ -401,7 +401,7 @@
       submit: '確認預約', sending: '正在送出…', back: '返回修改',
       doneTitle: '預約成功', doneThanks: '期待您的光臨',
       doneMail: '確認郵件已寄出。<br>如未收到，請檢查垃圾郵件資料夾。<br>如需更改或取消，請來電聯繫我們。',
-      title: (n) => n + '　預約', docTitle: (n) => n + '｜預約', reserveOnly: '預約',
+      title: (n) => esc(n) + '<br>預約', docTitle: (n) => n + '｜預約', reserveOnly: '預約',
       policy: (fee) => '<b>到店當天取消</b>預約，將收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日圓</b>的取消費。<br>如需更改或取消預約，請儘早來電聯繫我們。',
       week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上個月', next: '下個月',
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
@@ -543,7 +543,7 @@
   document.querySelectorAll('#langs button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang) })
   function showTitle() {
     if (state.store) {
-      $('title').textContent = t('title')(storeLabel(state.store))
+      $('title').innerHTML = t('title')(storeLabel(state.store))
       $('title').classList.toggle('long', storeLabel(state.store).length > 12)
       document.title = t('docTitle')(storeLabel(state.store))
     } else {
@@ -626,7 +626,8 @@
     setLang(pickLang(params))
     if (fixedStore) selectStore(fixedStore.name)
     // はじめの言語えらび：お店の名前を日本語と英語で出しておく
-    $('pickName').textContent = fixedStore ? fixedStore.label || fixedStore.name : 'ご予約'
+    // お店が決まっているときは「店名（改行）ご予約」
+    $('pickName').innerHTML = fixedStore ? esc(fixedStore.label || fixedStore.name) + '<br>ご予約' : 'ご予約'
     $('pickSub').textContent = fixedStore && fixedStore.en ? fixedStore.en : 'Reservation'
     if (params.lang) document.body.classList.remove('picking')
   }

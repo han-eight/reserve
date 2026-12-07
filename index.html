@@ -244,10 +244,18 @@
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
         <div><span class="party-k" data-t="adults">大人</span><select id="adults" aria-label="adults"></select></div>
-        <div><span class="party-k"><span data-t="kids">お子さま</span><small data-t="kidsAge">（小学生以下）</small></span><select id="kids" aria-label="children"></select></div>
+        <div><span class="party-k"><span data-t="kids">お子さま</span><small id="kidsAge">（小学生以下）</small></span><select id="kids" aria-label="children"></select></div>
       </div>
       <input type="hidden" id="people" value="2">
       <p class="party-total" id="peopleTotal"></p>
+      <div id="seatBox" hidden>
+        <label><span data-t="seating">お席</span><span class="req" data-t="req">必須</span></label>
+        <div class="plans">
+          <button type="button" class="chip" data-tables="1"><span data-t="seatOne">1テーブル</span><small id="seatOneSub"></small></button>
+          <button type="button" class="chip" data-tables="2"><span data-t="seatTwo">2テーブル</span><small data-t="seatTwoSub">分かれてお座りいただきます</small></button>
+        </div>
+        <div class="field-error" id="seatErr"></div>
+      </div>
       <div class="field-error" id="peopleErr"></div>
       <p class="note" id="bigParty"></p>
       <div id="planBox" hidden>
@@ -331,7 +339,7 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id)
-  const state = { config: null, store: '', slots: [], time: '', lang: 'ja', closedMsg: '', confirming: false, plan: '', course: '', drink: false }
+  const state = { config: null, store: '', slots: [], time: '', lang: 'ja', closedMsg: '', confirming: false, plan: '', course: '', drink: false, tables: 0 }
 
   // ───── ことば（日本語・英語・中国語 簡体字／繁体字） ─────
   const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant']
@@ -352,8 +360,9 @@
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
       pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
       guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
-      adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
+      adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', kidsAgePre: '（未就学児）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
       bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
+      seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてお座りいただきます', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
       sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',
@@ -386,8 +395,9 @@
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
       pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
       guests: (n) => n + (n === 1 ? ' guest' : ' guests'), guestsSama: (n) => n + (n === 1 ? ' guest' : ' guests'), sama: (n) => n,
-      adults: 'Adults', kids: 'Children', kidsAge: ' (12 and under)', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
+      adults: 'Adults', kids: 'Children', kidsAge: ' (12 and under)', kidsAgePre: ' (under 6)', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
       bigParty: (n) => 'For parties of ' + n + ' or more, please reserve by phone.',
+      seating: 'Seating', seatOne: 'One table', seatOneSub: (n) => 'A little snug for ' + n, seatTwo: 'Two tables', seatTwoSub: 'Seated separately', seatNoTwo: 'Two tables are not available at this time.', kSeat: 'Seating', seatLine: (k) => k === 1 ? 'One table (a little snug)' : 'Two tables (seated separately)',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
       noOnline: 'Online reservations are not available on this day.',
       sPast: 'Closed', sFull: 'Full', sNo: 'Unavailable', sFew: 'Few left', sOk: 'Available',
@@ -420,8 +430,9 @@
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '儿童', kidsAge: '（小学生及以下）', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
+      adults: '成人', kids: '儿童', kidsAge: '（小学生及以下）', kidsAgePre: '（学龄前儿童）', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
       bigParty: (n) => n + '位及以上请致电预约。',
+      seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍挤', seatTwo: '两桌', seatTwoSub: '分开就座', seatNoTwo: '该时段没有两桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍挤）' : '两桌（分开就座）',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
       noOnline: '当天不接受网上预约。',
       sPast: '已截止', sFull: '已满', sNo: '无空位', sFew: '少量剩余', sOk: '有空位',
@@ -454,8 +465,9 @@
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '兒童', kidsAge: '（小學生及以下）', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
+      adults: '成人', kids: '兒童', kidsAge: '（小學生及以下）', kidsAgePre: '（學齡前兒童）', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
       bigParty: (n) => n + '位以上請來電預約。',
+      seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍擠', seatTwo: '兩桌', seatTwoSub: '分開就座', seatNoTwo: '該時段沒有兩桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍擠）' : '兩桌（分開就座）',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
       noOnline: '當天不接受網路預約。',
       sPast: '已截止', sFull: '已滿', sNo: '無空位', sFew: '少量剩餘', sOk: '有空位',
@@ -489,6 +501,8 @@
     [/^席のみ予約かコース予約か/, { en: 'Please choose table only or a course meal.', 'zh-Hans': '请选择仅订座或套餐预约。', 'zh-Hant': '請選擇僅訂位或套餐預約。' }],
     [/^コースは大人(\d+)名さまから/, { en: 'Course meals are for $1 or more adults.', 'zh-Hans': '套餐成人$1位起订。', 'zh-Hant': '套餐成人$1位起訂。' }],
     [/^コースのご予約は/, { en: 'Course meals must be booked in advance. Please choose table only.', 'zh-Hans': '套餐需提前预约，请选择仅订座。', 'zh-Hant': '套餐需提前預約，請選擇僅訂位。' }],
+    [/^ネットでのご予約は/, { en: 'Online reservations close the day before. For today, please call us.', 'zh-Hans': '网上预约截至前一天。当天请致电咨询。', 'zh-Hant': '網路預約截至前一天。當天請來電洽詢。' }],
+    [/^お席（テーブルの数）/, { en: 'Please choose your seating.', 'zh-Hans': '请选择座位。', 'zh-Hant': '請選擇座位。' }],
     [/^コースを選んで/, { en: 'Please choose a course.', 'zh-Hans': '请选择套餐。', 'zh-Hant': '請選擇套餐。' }],
     [/^通信できませんでした/, { en: T.en.netErr, 'zh-Hans': T['zh-Hans'].netErr, 'zh-Hant': T['zh-Hant'].netErr }],
   ]
@@ -637,9 +651,9 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 } },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
-      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null },
+      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 0, minDaysAhead: 0, kidsAge: '' },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, minDaysAhead: 1, kidsAge: 'preschool' },
+      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 0, minDaysAhead: 0, kidsAge: '' },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
   }
@@ -712,7 +726,7 @@
     document.querySelectorAll('#stores .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.store === name)))
     showTitle()
     fillPeople(storeConf().maxPartySize)
-    state.plan = ''; state.course = ''
+    state.plan = ''; state.course = ''; state.tables = 0
     renderPlan()
     if ($('date').value && dayClosed($('date').value)) setDate('')
     renderCal()
@@ -739,8 +753,39 @@
     fillSelect($('kids'), 0, partyMax - a, k, t('guests'))
     $('people').value = String(a + k)
     $('peopleTotal').innerHTML = t('total') + '<b>' + esc(t('guestsSama')(a + k)) + '</b>'
+    const s = state.store && storeConf()
+    $('kidsAge').textContent = s && s.kidsAge === 'preschool' ? t('kidsAgePre') : t('kidsAge')
+    renderSeat()
   }
   function partyChanged() { renderParty(); renderPlan(); if (state.slots.length) renderSlots(); else update() }
+
+  // ───── テーブルの枠で数えるお店（帆立家）：1テーブルの人数＋1名のときだけ「1テーブル／2テーブル」を選ぶ ─────
+  function tableSize() { const s = state.store && storeConf(); return (s && s.tableSize) || 0 }
+  function seatChoice() { const ts = tableSize(); return !!ts && Number($('people').value) === ts + 1 }
+  // その時間に入れるか（選ぶ人数のときは、1テーブルで入れれば入れる）
+  function fits(s, people) {
+    if (s.past) return false
+    if (s.tables == null) return s.left >= people
+    const ts = tableSize() || 4
+    return s.tables >= (people === ts + 1 ? 1 : Math.ceil(people / ts))
+  }
+  function renderSeat() {
+    const show = seatChoice()
+    $('seatBox').hidden = !show
+    if (!show) { state.tables = 0; $('seatErr').textContent = ''; return }
+    $('seatOneSub').textContent = t('seatOneSub')(tableSize() + 1)
+    const slot = state.slots.find((s) => s.time === state.time)
+    const noTwo = !!(slot && slot.tables != null && slot.tables < 2)
+    if (noTwo && state.tables === 2) state.tables = 0
+    $('seatErr').textContent = noTwo ? t('seatNoTwo') : ''
+    document.querySelectorAll('[data-tables]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.tables) === state.tables))
+      if (b.dataset.tables === '2') b.disabled = noTwo
+    })
+  }
+  document.querySelectorAll('[data-tables]').forEach((b) => {
+    b.onclick = () => { state.tables = Number(b.dataset.tables); renderSeat(); update() }
+  })
   $('adults').addEventListener('change', partyChanged)
   $('kids').addEventListener('change', partyChanged)
   function peopleText(v) {
@@ -808,6 +853,7 @@
     if (ds < c.minDate || ds > c.maxDate || c.closedDates.indexOf(ds) >= 0) return true
     const s = state.store && storeConf()
     const [y, m, d] = ds.split('-').map(Number)
+    if (s && s.minDaysAhead && ds < addDays(c.minDate, s.minDaysAhead)) return true
     return !!(s && s.closedWeekdays.indexOf(new Date(y, m - 1, d).getDay()) >= 0)
   }
   function setDate(ds) {
@@ -874,21 +920,23 @@
     $('slots').innerHTML = ''
     if (!state.slots.length) { $('slots').innerHTML = '<p class="note">' + t('noOnline') + '</p>'; return update() }
     $('peopleErr').textContent = ''
-    if (state.time && !state.slots.some((s) => s.time === state.time && !s.past && s.left >= people)) {
+    if (state.time && !state.slots.some((s) => s.time === state.time && fits(s, people))) {
       $('peopleErr').textContent = t('noSeat')(state.time, people)
       state.time = ''
     }
     state.slots.forEach((s) => {
       const b = document.createElement('button')
       b.type = 'button'; b.className = 'chip'
-      const ok = !s.past && s.left >= people
+      const ok = fits(s, people)
       b.disabled = !ok
-      const label = s.past ? t('sPast') : s.left === 0 ? t('sFull') : s.left < people ? t('sNo') : s.left <= 4 ? t('sFew') : t('sOk')
-      b.innerHTML = s.time + '<small class="' + (ok && s.left <= 4 ? 'few' : '') + '">' + label + '</small>'
+      const few = s.tables != null ? s.tables <= 1 : s.left <= 4
+      const label = s.past ? t('sPast') : s.left === 0 ? t('sFull') : !ok ? t('sNo') : few ? t('sFew') : t('sOk')
+      b.innerHTML = s.time + '<small class="' + (ok && few ? 'few' : '') + '">' + label + '</small>'
       b.setAttribute('aria-pressed', String(state.time === s.time))
       b.onclick = () => { state.time = s.time; renderSlots() }
       $('slots').appendChild(b)
     })
+    renderSeat()
     update()
   }
 
@@ -901,12 +949,14 @@
       name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
       note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value, lang: state.lang,
       plan: state.plan, course: state.plan === 'course' ? state.course : '', drink: state.plan === 'course' && state.drink,
+      tables: seatChoice() ? state.tables : 0,
     }
   }
   function update() {
     const v = values()
     const planOk = !storeCourses().length || v.plan === 'seat' || (v.plan === 'course' && !!v.course)
-    $('toConfirm').disabled = !(v.store && v.date && v.time && v.people && planOk && v.name && phoneOk(v.phone) && emailOk(v.email) && v.agree)
+    const seatOk = !seatChoice() || v.tables === 1 || v.tables === 2
+    $('toConfirm').disabled = !(v.store && v.date && v.time && v.people && planOk && seatOk && v.name && phoneOk(v.phone) && emailOk(v.email) && v.agree)
   }
   ;['name', 'phone', 'email', 'note'].forEach((id) => $(id).addEventListener('input', update))
   $('agree').addEventListener('change', update)
@@ -918,6 +968,7 @@
     const v = values()
     const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), peopleText(v), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone], [t('kEmail'), v.email]]
     if (v.plan) rows.splice(3, 0, [t('kPlan'), planText(v), true])
+    if (v.tables) rows.splice(3, 0, [t('kSeat'), t('seatLine')(v.tables), true])
     if (v.note) rows.push([t('kNote'), v.note])
     $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
   }

@@ -252,7 +252,7 @@
         <label><span data-t="seating">お席</span><span class="req" data-t="req">必須</span></label>
         <div class="plans">
           <button type="button" class="chip" data-tables="1"><span data-t="seatOne">1テーブル</span><small id="seatOneSub"></small></button>
-          <button type="button" class="chip" data-tables="2"><span data-t="seatTwo">2テーブル</span><small data-t="seatTwoSub">分かれてお座りいただきます</small></button>
+          <button type="button" class="chip" data-tables="2"><span data-t="seatTwo">2テーブル</span><small data-t="seatTwoSub">分かれてのお席</small></button>
         </div>
         <div class="field-error" id="seatErr"></div>
       </div>
@@ -362,7 +362,7 @@
       guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
       adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', kidsAgePre: '（未就学児）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
       bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
-      seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてお座りいただきます', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
+      seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてのお席', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
       sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',

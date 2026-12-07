@@ -243,7 +243,7 @@
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
-        <div><span class="party-k" data-t="adults">大人</span><select id="adults" aria-label="adults"></select></div>
+        <div><span class="party-k"><span data-t="adults">大人</span><small id="adultsAge"></small></span><select id="adults" aria-label="adults"></select></div>
         <div><span class="party-k"><span data-t="kids">お子さま</span><small id="kidsAge">（小学生以下）</small></span><select id="kids" aria-label="children"></select></div>
       </div>
       <input type="hidden" id="people" value="2">
@@ -360,7 +360,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
       pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
       guests: (n) => n + '名', guestsSama: (n) => n + '名さま', sama: (n) => n + ' さま',
-      adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', kidsAgePre: '（未就学児）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
+      adults: '大人', kids: 'お子さま', kidsAge: '（小学生以下）', kidsAgePre: '（未就学児）', kidsAgeU4: '（小学3年生以下）', adultsU4: '（小学4年生以上）', total: '合計', breakdown: (a, k) => '大人' + a + '名・お子さま' + k + '名',
       bigParty: (n) => n + '名さま以上のご予約は、お電話にて承ります。',
       seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてのお席', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
@@ -395,7 +395,7 @@
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
       pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
       guests: (n) => n + (n === 1 ? ' guest' : ' guests'), guestsSama: (n) => n + (n === 1 ? ' guest' : ' guests'), sama: (n) => n,
-      adults: 'Adults', kids: 'Children', kidsAge: ' (12 and under)', kidsAgePre: ' (under 6)', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
+      adults: 'Adults', kids: 'Children', kidsAge: ' (12 and under)', kidsAgePre: ' (under 6)', kidsAgeU4: ' (3rd grade & under)', adultsU4: ' (4th grade & up)', total: 'Total', breakdown: (a, k) => a + (a === 1 ? ' adult, ' : ' adults, ') + k + (k === 1 ? ' child' : ' children'),
       bigParty: (n) => 'For parties of ' + n + ' or more, please reserve by phone.',
       seating: 'Seating', seatOne: 'One table', seatOneSub: (n) => 'A little snug for ' + n, seatTwo: 'Two tables', seatTwoSub: 'Seated separately', seatNoTwo: 'Two tables are not available at this time.', kSeat: 'Seating', seatLine: (k) => k === 1 ? 'One table (a little snug)' : 'Two tables (seated separately)',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
@@ -430,7 +430,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '儿童', kidsAge: '（小学生及以下）', kidsAgePre: '（学龄前儿童）', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
+      adults: '成人', kids: '儿童', kidsAge: '（小学生及以下）', kidsAgePre: '（学龄前儿童）', kidsAgeU4: '（小学三年级及以下）', adultsU4: '（小学四年级及以上）', total: '合计', breakdown: (a, k) => '成人' + a + '位・儿童' + k + '位',
       bigParty: (n) => n + '位及以上请致电预约。',
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍挤', seatTwo: '两桌', seatTwoSub: '分开就座', seatNoTwo: '该时段没有两桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍挤）' : '两桌（分开就座）',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
@@ -465,7 +465,7 @@
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
       guests: (n) => n + '位', guestsSama: (n) => n + '位', sama: (n) => n,
-      adults: '成人', kids: '兒童', kidsAge: '（小學生及以下）', kidsAgePre: '（學齡前兒童）', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
+      adults: '成人', kids: '兒童', kidsAge: '（小學生及以下）', kidsAgePre: '（學齡前兒童）', kidsAgeU4: '（小學三年級及以下）', adultsU4: '（小學四年級及以上）', total: '合計', breakdown: (a, k) => '成人' + a + '位・兒童' + k + '位',
       bigParty: (n) => n + '位以上請來電預約。',
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍擠', seatTwo: '兩桌', seatTwoSub: '分開就座', seatNoTwo: '該時段沒有兩桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍擠）' : '兩桌（分開就座）',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
@@ -501,7 +501,7 @@
     [/^席のみ予約かコース予約か/, { en: 'Please choose table only or a course meal.', 'zh-Hans': '请选择仅订座或套餐预约。', 'zh-Hant': '請選擇僅訂位或套餐預約。' }],
     [/^コースは大人(\d+)名さまから/, { en: 'Course meals are for $1 or more adults.', 'zh-Hans': '套餐成人$1位起订。', 'zh-Hant': '套餐成人$1位起訂。' }],
     [/^コースのご予約は/, { en: 'Course meals must be booked in advance. Please choose table only.', 'zh-Hans': '套餐需提前预约，请选择仅订座。', 'zh-Hant': '套餐需提前預約，請選擇僅訂位。' }],
-    [/^ネットでのご予約は/, { en: 'Online reservations close the day before. For today, please call us.', 'zh-Hans': '网上预约截至前一天。当天请致电咨询。', 'zh-Hant': '網路預約截至前一天。當天請來電洽詢。' }],
+    [/^ネットでのご予約は/, { en: 'Online reservations for this date have closed. Please call us.', 'zh-Hans': '该日期的网上预约已截止，请致电咨询。', 'zh-Hant': '該日期的網路預約已截止，請來電洽詢。' }],
     [/^お席（テーブルの数）/, { en: 'Please choose your seating.', 'zh-Hans': '请选择座位。', 'zh-Hant': '請選擇座位。' }],
     [/^コースを選んで/, { en: 'Please choose a course.', 'zh-Hans': '请选择套餐。', 'zh-Hant': '請選擇套餐。' }],
     [/^通信できませんでした/, { en: T.en.netErr, 'zh-Hans': T['zh-Hans'].netErr, 'zh-Hant': T['zh-Hant'].netErr }],
@@ -651,12 +651,13 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 0, minDaysAhead: 0, kidsAge: '' },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, minDaysAhead: 1, kidsAge: 'preschool' },
-      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 0, minDaysAhead: 0, kidsAge: '' },
+      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th' },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '', kidsAge: 'preschool' },
+      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 0, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 0, cutoffTime: '', kidsAge: '' },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
   }
+  function jstNow() { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) }
   function jstToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) }
   function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)) }
   function builtinConfig() {
@@ -754,20 +755,27 @@
     $('people').value = String(a + k)
     $('peopleTotal').innerHTML = t('total') + '<b>' + esc(t('guestsSama')(a + k)) + '</b>'
     const s = state.store && storeConf()
-    $('kidsAge').textContent = s && s.kidsAge === 'preschool' ? t('kidsAgePre') : t('kidsAge')
+    $('kidsAge').textContent = s && s.kidsAge === 'preschool' ? t('kidsAgePre') : s && s.kidsAge === 'under4th' ? t('kidsAgeU4') : t('kidsAge')
+    $('adultsAge').textContent = s && s.kidsAge === 'under4th' ? t('adultsU4') : ''
     renderSeat()
   }
   function partyChanged() { renderParty(); renderPlan(); if (state.slots.length) renderSlots(); else update() }
 
   // ───── テーブルの枠で数えるお店（帆立家）：1テーブルの人数＋1名のときだけ「1テーブル／2テーブル」を選ぶ ─────
   function tableSize() { const s = state.store && storeConf(); return (s && s.tableSize) || 0 }
-  function seatChoice() { const ts = tableSize(); return !!ts && Number($('people').value) === ts + 1 }
-  // その時間に入れるか（選ぶ人数のときは、1テーブルで入れれば入れる）
+  function seatChoice() { const s = state.store && storeConf(); return !!(s && s.snugChoice && s.tableSize) && Number($('people').value) === s.tableSize + 1 }
+  // その日の1テーブルの人数（混む日は多め。コースは混む日もふだんの人数）
+  function tableSizeOn(date) {
+    const s = storeConf()
+    if (!s.busyTableSize || state.plan === 'course' || !date) return s.tableSize
+    const [y, m, d] = date.split('-').map(Number)
+    return s.busyWeekdays.indexOf(new Date(y, m - 1, d).getDay()) >= 0 || s.busyDates.indexOf(date) >= 0 ? s.busyTableSize : s.tableSize
+  }
+  // その時間に入れるか（上限のない時間は left が大きい。選ぶ人数のときは、1テーブルで入れれば入れる）
   function fits(s, people) {
     if (s.past) return false
     if (s.tables == null) return s.left >= people
-    const ts = tableSize() || 4
-    return s.tables >= (people === ts + 1 ? 1 : Math.ceil(people / ts))
+    return s.tables >= (seatChoice() ? 1 : Math.ceil(people / tableSizeOn($('date').value)))
   }
   function renderSeat() {
     const show = seatChoice()
@@ -837,7 +845,7 @@
   }
   $('drink').addEventListener('change', () => { state.drink = $('drink').checked; renderPlan(); update() })
   document.querySelectorAll('[data-plan]').forEach((b) => {
-    b.onclick = () => { state.plan = b.dataset.plan; renderPlan(); update() }
+    b.onclick = () => { state.plan = b.dataset.plan; renderPlan(); if (state.slots.length) renderSlots(); else update() }
   })
   function planText(v) {
     if (!v.plan) return ''
@@ -853,7 +861,11 @@
     if (ds < c.minDate || ds > c.maxDate || c.closedDates.indexOf(ds) >= 0) return true
     const s = state.store && storeConf()
     const [y, m, d] = ds.split('-').map(Number)
-    if (s && s.minDaysAhead && ds < addDays(c.minDate, s.minDaysAhead)) return true
+    if (s && s.minDaysAhead) {
+      const limit = addDays(c.minDate, s.minDaysAhead)
+      if (ds < limit) return true
+      if (s.cutoffTime && ds === limit && jstNow() >= s.cutoffTime) return true
+    }
     return !!(s && s.closedWeekdays.indexOf(new Date(y, m - 1, d).getDay()) >= 0)
   }
   function setDate(ds) {

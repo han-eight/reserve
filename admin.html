@@ -279,7 +279,7 @@
   }
   $('list').onclick = (ev) => {
     const b = ev.target.closest('[data-cancel]'); if (!b) return
-    if (!confirm(b.dataset.name + ' の予約を取り消しますか？\n（カレンダーの予定の名前に【キャンセル】が付き、枠が空きます）')) return
+    if (!confirm(b.dataset.name + ' の予約を取り消しますか？\n（カレンダーの予定も消えて、枠が空きます）')) return
     b.disabled = true
     call('adminCancel', b.dataset.cancel).then(() => { toast('取り消しました'); return Promise.all([loadDay(), loadNews()]) }).catch((e) => { b.disabled = false; toast(e.message) })
   }

@@ -651,9 +651,9 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th' },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '', kidsAge: 'preschool' },
-      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 0, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 0, cutoffTime: '', kidsAge: '' },
+      { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [] },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '', kidsAge: 'preschool', seatTypes: [] },
+      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', zh: '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', zh: '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', zh: '4人桌', 'zh-Hant': '4人桌' }, { max: 6, ja: '6名席', en: 'Table for 6', zh: '6人桌', 'zh-Hant': '6人桌' }] },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
   }
@@ -981,6 +981,9 @@
     const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), peopleText(v), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone], [t('kEmail'), v.email]]
     if (v.plan) rows.splice(3, 0, [t('kPlan'), planText(v), true])
     if (v.tables) rows.splice(3, 0, [t('kSeat'), t('seatLine')(v.tables), true])
+    // 人数で席の種類が決まるお店（柿源）：カウンター／2名席…を出す
+    const seatType = (storeConf().seatTypes || []).find((s) => v.people <= s.max)
+    if (seatType) rows.splice(3, 0, [t('kSeat'), seatType[state.lang] || seatType.ja, true])
     if (v.note) rows.push([t('kNote'), v.note])
     $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
   }

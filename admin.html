@@ -230,10 +230,13 @@
 
   // ───── その日 ─────
   let day = null
+  // 予定の名前から、お客さまの名前だけを取り出す（例：「2人　ぼぼ様」→ ぼぼ様、「川村2名」→ 川村様）
   function nameOf(e) {
-    const t = e.title.replace(/^【(ネット予約|キャンセル)】/g, '').replace(/^【(ネット予約|キャンセル)】/g, '')
-    const m = t.match(/^(.+?)(さま|様)/)
-    return m ? m[1].trim() + '様' : t
+    const t = e.title.replace(/^(【(ネット予約|キャンセル)】)+/, '')
+      .replace(/[0-9０-９]+\s*(名|人)(様)?/g, ' ').replace(/[0-9０-９]+\s*(テーブル|卓)/g, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/大人|子ども|子供/g, ' ')
+    const m = t.match(/^[\s　]*(.+?)\s*(さま|様)/)
+    const name = m ? m[1] : (t.trim().split(/[\s　（(、,]/)[0] || e.title)
+    return name.trim() + '様'
   }
   function loadDay() {
     const want = date

@@ -653,7 +653,7 @@
     stores: [
       { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [] },
       { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '', kidsAge: 'preschool', seatTypes: [] },
-      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
+      { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
   }
@@ -775,6 +775,10 @@
   function fits(s, people) {
     if (s.past) return false
     if (s.tables == null) return s.left >= people
+    // 人数で席が決まるお店（柿源）：その種類の席が埋まっていたら入れない
+    const types = storeConf().seatTypes || []
+    const ti = types.findIndex((x) => people <= x.max)
+    if (s.typeLeft && ti >= 0 && s.typeLeft[ti] === 0) return false
     return s.tables >= (seatChoice() ? 1 : Math.ceil(people / tableSizeOn($('date').value)))
   }
   function renderSeat() {

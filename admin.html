@@ -13,6 +13,7 @@
     --sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   button { font: inherit; cursor: pointer; }
   .top { background: var(--bg); color: var(--on-bg); padding: 12px 20px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5; }
@@ -41,6 +42,10 @@
   .daybar .date { font-size: 26px; font-weight: 700; margin: 0 6px; }
   .daybar .date small { font-size: 15px; color: var(--sub); font-weight: 400; margin-left: 6px; }
   .daybar input[type=date] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-height: 48px; }
+  .views { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .views button { border: 0; background: transparent; padding: 0 16px; min-height: 48px; color: var(--ink); }
+  .views button + button { border-left: 1px solid var(--line); }
+  .views button[aria-pressed=true] { background: var(--ink); color: #fff; font-weight: 700; }
   .closed { background: #f3e8e8; color: var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-weight: 700; }
 
   /* 時間ごとの枠 */
@@ -90,6 +95,32 @@
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
   .foot { display: flex; gap: 10px; justify-content: flex-end; }
 
+  /* 3日・週 */
+  .cols { display: grid; gap: 10px; align-items: start; }
+  .col { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; }
+  .col.today { border: 2px solid var(--ink); }
+  .col.off { background: #f3e8e8; }
+  .colhead { display: block; width: 100%; border: 0; background: transparent; text-align: left; padding: 2px 2px 6px; font-size: 17px; font-weight: 700; color: var(--ink); }
+  .colhead.sat { color: #1d4f86; } .colhead.sun { color: var(--accent); }
+  .minislots { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .ms { font-size: 12px; border-radius: 6px; padding: 2px 6px; background: #e8f1ec; color: var(--ok); white-space: nowrap; }
+  .ms.few { background: #fdf1d8; color: var(--warn); } .ms.full { background: #f6e1dc; color: var(--accent); font-weight: 700; }
+  .mini { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-left: 4px solid var(--faint); background: #fff; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 14px; line-height: 1.35; color: var(--ink); }
+  .mini.net { border-left-color: #3b7bc4; } .mini.isnew { border-left-color: var(--new); background: var(--new-bg); }
+  .mini.cancelled { opacity: .5; text-decoration: line-through; }
+  .mini b { font-size: 15px; } .mini small { color: var(--sub); }
+  .colempty { color: var(--faint); font-size: 14px; padding: 4px 2px; }
+  /* 月 */
+  .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .mhead { text-align: center; font-size: 14px; color: var(--sub); font-weight: 700; }
+  .mhead.sat { color: #1d4f86; } .mhead.sun { color: var(--accent); }
+  .cell { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px; min-height: 120px; min-width: 0; font-size: 12px; color: var(--ink); vertical-align: top; display: flex; flex-direction: column; gap: 3px; }
+  .cell.out { opacity: .4; } .cell.today { border: 2px solid var(--ink); } .cell.off { background: #f3e8e8; }
+  .cell .dn { font-size: 16px; font-weight: 700; } .cell .dn.sat { color: #1d4f86; } .cell .dn.sun { color: var(--accent); }
+  .cell .ms { font-size: 11px; padding: 1px 4px; }
+  .cell .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell .ln.isnew { color: var(--new); font-weight: 700; }
+  .cell .more, .cell .tot { color: var(--sub); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
   .gate { max-width: 480px; margin: 80px auto; background: var(--card); border-radius: 16px; padding: 24px; text-align: center; }
@@ -111,6 +142,9 @@
   </section>
 
   <div class="daybar">
+    <div class="views" id="views" role="group" aria-label="表示">
+      <button type="button" data-view="day">日</button><button type="button" data-view="3day">3日</button><button type="button" data-view="week">週</button><button type="button" data-view="month">月</button>
+    </div>
     <button class="btn" id="prev" type="button">◀ 前の日</button>
     <button class="btn" id="today" type="button">今日</button>
     <button class="btn" id="next" type="button">次の日 ▶</button>
@@ -120,6 +154,7 @@
   <div class="closed" id="closed" hidden>この日はお休みの日です（ネット予約は受けていません）</div>
   <div class="slots" id="slots"></div>
   <div id="list"></div>
+  <div id="multi"></div>
   <div class="upd" id="upd"></div>
 </main>
 
@@ -222,10 +257,10 @@
     })
   }
   $('newsList').onclick = (ev) => {
-    const go = ev.target.closest('[data-go]'); if (go) { date = go.dataset.go; loadDay(); return }
+    const go = ev.target.closest('[data-go]'); if (go) { date = go.dataset.go; setView('day'); return }
     const b = ev.target.closest('[data-ack]'); if (!b) return
     b.disabled = true
-    call('adminAck', b.dataset.ack).then(() => { toast('確認しました'); return Promise.all([loadNews(), loadDay()]) }).catch((e) => { b.disabled = false; toast(e.message) })
+    call('adminAck', b.dataset.ack).then(() => { toast('確認しました'); return Promise.all([loadNews(), load()]) }).catch((e) => { b.disabled = false; toast(e.message) })
   }
 
   // ───── その日 ─────
@@ -238,13 +273,87 @@
     const name = m ? m[1] : (t.trim().split(/[\s　（(、,]/)[0] || e.title)
     return name.trim() + '様'
   }
-  function loadDay() {
-    const want = date
-    $('dateLabel').innerHTML = fmt(date) + (date === jstToday() ? '<small>今日</small>' : '')
-    $('datePick').value = date
-    return call('adminDay', date).then((d) => { if (want !== date) return; day = d; renderDay(); $('upd').textContent = '更新 ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) })
-      .catch((e) => toast(e.message))
+  // ───── 表示の切り替え（日・3日・週・月） ─────
+  const VIEWS = { day: '日', '3day': '3日', week: '週', month: '月' }
+  let view = VIEWS[localStorage.getItem('reserveAdminView')] ? localStorage.getItem('reserveAdminView') : 'day'
+  let days = {} // 読んだ日の中身（日にち → その日）
+  const dow = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay() }
+  const md = (ds) => { const [, m, d] = ds.split('-').map(Number); return m + '/' + d + '（' + WD[dow(ds)] + '）' }
+  const wdClass = (ds) => (dow(ds) === 6 ? ' sat' : dow(ds) === 0 ? ' sun' : '')
+  function range() {
+    if (view === '3day') return [date, 3]
+    if (view === 'week') return [addDays(date, -dow(date)), 7]
+    if (view === 'month') {
+      const first = date.slice(0, 8) + '01'
+      const start = addDays(first, -dow(first))
+      const [y, m] = date.split('-').map(Number)
+      const last = ymd(new Date(y, m, 0))
+      const n = Math.ceil((Math.round((new Date(last) - new Date(start)) / 864e5) + 1) / 7) * 7
+      return [start, n]
+    }
+    return [date, 1]
   }
+  function setView(v) {
+    view = v; localStorage.setItem('reserveAdminView', v)
+    document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)))
+    const unit = { day: '日', '3day': '3日', week: '週', month: '月' }[v]
+    $('prev').textContent = '◀ 前の' + unit; $('next').textContent = '次の' + unit + ' ▶'
+    return load()
+  }
+  $('views').onclick = (ev) => { const b = ev.target.closest('[data-view]'); if (b) setView(b.dataset.view) }
+  function step(n) {
+    if (view === 'month') { const [y, m] = date.split('-').map(Number); date = ymd(new Date(y, m - 1 + n, 1)) }
+    else date = addDays(date, n * ({ day: 1, '3day': 3, week: 7 }[view]))
+    load()
+  }
+  function load() {
+    const [from, n] = range()
+    const want = view + from + n
+    const today = jstToday()
+    if (view === 'day') $('dateLabel').innerHTML = fmt(date) + (date === today ? '<small>今日</small>' : '')
+    else if (view === 'month') $('dateLabel').textContent = date.slice(0, 4) + '年' + Number(date.slice(5, 7)) + '月'
+    else $('dateLabel').textContent = md(from) + ' 〜 ' + md(addDays(from, n - 1))
+    $('datePick').value = date
+    return call('adminRange', from, n).then((list) => {
+      const [f2, n2] = range(); if (want !== view + f2 + n2) return
+      days = {}; list.forEach((d) => { days[d.date] = d })
+      const isDay = view === 'day'
+      $('slots').hidden = !isDay; $('list').hidden = !isDay; $('multi').hidden = isDay
+      if (isDay) { day = list[0]; renderDay() } else { $('closed').hidden = true; view === 'month' ? renderMonth(list) : renderCols(list) }
+      $('upd').textContent = '更新 ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
+    }).catch((e) => toast(e.message))
+  }
+  function miniSlots(d) {
+    if (d.closed) return '<span class="ms full">休み</span>'
+    return d.slots.filter((s) => s.limit != null).map((s) => {
+      const cls = s.left === 0 ? ' full' : s.left <= 1 ? ' few' : ''
+      return '<span class="ms' + cls + '">' + s.time.replace(/:00$/, '時') + ' ' + (s.left === 0 ? '満席' : '残' + s.left) + '</span>'
+    }).join('')
+  }
+  function renderCols(list) {
+    const today = jstToday()
+    $('multi').innerHTML = '<div class="cols" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">' + list.map((d) => {
+      const evs = d.events.map((e) => '<button type="button" class="mini' + (e.net ? ' net' : '') + (e.net && !e.ack && !e.cancelled ? ' isnew' : '') + (e.cancelled ? ' cancelled' : '') + '" data-day="' + d.date + '">' +
+        '<b>' + esc(e.time) + '</b> ' + esc(nameOf(e)) + '<br><small>' + (e.people ? e.people + '名' : '人数?') + (e.tables ? '・' + e.tables + 'テーブル' : '') + '・' + (e.net ? 'ネット' : '電話など') + (e.net && !e.ack && !e.cancelled ? '・新着' : '') + '</small></button>').join('')
+      return '<div class="col' + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '"><button type="button" class="colhead' + wdClass(d.date) + '" data-day="' + d.date + '">' + md(d.date) + (d.date === today ? ' 今日' : '') + '</button>' +
+        '<div class="minislots">' + miniSlots(d) + '</div>' + (evs || '<div class="colempty">予約なし</div>') + '</div>'
+    }).join('') + '</div>'
+  }
+  function renderMonth(list) {
+    const today = jstToday(); const ym = date.slice(0, 7)
+    const head = WD.map((w, i) => '<div class="mhead' + (i === 6 ? ' sat' : i === 0 ? ' sun' : '') + '">' + w + '</div>').join('')
+    $('multi').innerHTML = '<div class="month">' + head + list.map((d) => {
+      const live = d.events.filter((e) => !e.cancelled)
+      const lines = live.slice(0, 3).map((e) => '<div class="ln' + (e.net && !e.ack ? ' isnew' : '') + '">' + esc(e.time) + ' ' + esc(nameOf(e)) + ' ' + (e.people || '?') + '名</div>').join('')
+      const ppl = live.reduce((n, e) => n + (e.people || 2), 0)
+      return '<button type="button" class="cell' + (d.date.slice(0, 7) !== ym ? ' out' : '') + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '" data-day="' + d.date + '">' +
+        '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
+        '<span class="minislots" style="margin:0">' + miniSlots(d) + '</span>' + lines +
+        (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
+        (live.length ? '<div class="tot">' + live.length + '組・' + ppl + '名</div>' : '') + '</button>'
+    }).join('') + '</div>'
+  }
+  $('multi').onclick = (ev) => { const b = ev.target.closest('[data-day]'); if (b) { date = b.dataset.day; setView('day') } }
   function renderDay() {
     const d = day
     $('closed').hidden = !d.closed
@@ -281,12 +390,12 @@
     const b = ev.target.closest('[data-cancel]'); if (!b) return
     if (!confirm(b.dataset.name + ' の予約を取り消しますか？\n（カレンダーの予定も消えて、枠が空きます）')) return
     b.disabled = true
-    call('adminCancel', b.dataset.cancel).then(() => { toast('取り消しました'); return Promise.all([loadDay(), loadNews()]) }).catch((e) => { b.disabled = false; toast(e.message) })
+    call('adminCancel', b.dataset.cancel).then(() => { toast('取り消しました'); return Promise.all([load(), loadNews()]) }).catch((e) => { b.disabled = false; toast(e.message) })
   }
-  $('prev').onclick = () => { date = addDays(date, -1); loadDay() }
-  $('next').onclick = () => { date = addDays(date, 1); loadDay() }
-  $('today').onclick = () => { date = jstToday(); loadDay() }
-  $('datePick').onchange = () => { if ($('datePick').value) { date = $('datePick').value; loadDay() } }
+  $('prev').onclick = () => step(-1)
+  $('next').onclick = () => step(1)
+  $('today').onclick = () => { date = jstToday(); load() }
+  $('datePick').onchange = () => { if ($('datePick').value) { date = $('datePick').value; load() } }
 
   // ───── 電話予約の入力 ─────
   const f = { time: '', tables: 0 }
@@ -314,20 +423,21 @@
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }
     if (!form.name) { $('fErr').textContent = 'お名前を入れてください'; return }
     // 空きが足りないときは、念のため確かめる（お店の判断で入れることもあるので、止めはしない）
-    if (day && form.date === day.date) {
-      const s = day.slots.find((x) => x.time === form.time)
-      const need = form.tables || (day.tableSize ? Math.ceil(form.people / day.tableSize) : 1)
+    const fd = days[form.date]
+    if (fd) {
+      const s = fd.slots.find((x) => x.time === form.time)
+      const need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)
       if (s && s.limit != null && s.left < need && !confirm(form.time + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
     }
     $('fSave').disabled = true; $('fErr').textContent = ''
     call('adminAdd', form).then(() => {
-      $('dlg').close(); toast('カレンダーに入れました'); date = form.date; return loadDay()
+      $('dlg').close(); toast('カレンダーに入れました'); date = form.date; return load()
     }).catch((e) => { $('fErr').textContent = e.message }).then(() => { $('fSave').disabled = false })
   }
 
   // ───── 1分ごとに新しくする ─────
-  function refresh() { return Promise.all([loadNews().catch((e) => toast(e.message)), loadDay()]) }
-  refresh()
+  function refresh() { return Promise.all([loadNews().catch((e) => toast(e.message)), load()]) }
+  loadNews().catch((e) => toast(e.message)); setView(view)
   setInterval(() => { if (!$('dlg').open) refresh() }, 60000)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
 })()

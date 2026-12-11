@@ -95,7 +95,7 @@
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
   .foot { display: flex; gap: 10px; justify-content: flex-end; }
 
-  /* 3日・週 */
+  /* 週 */
   .cols { display: grid; gap: 10px; align-items: start; }
   .col { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; }
   .col.today { border: 2px solid var(--ink); }
@@ -121,7 +121,7 @@
   .cell .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cell .ln.isnew { color: var(--new); font-weight: 700; }
   .cell .more, .cell .tot { color: var(--sub); }
-  .cell .fullmark { display: none; }
+  .cell .fullmark { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 0 6px; }
 
   /* ───── スマホ（幅が狭いとき） ───── */
   @media (max-width: 700px) {
@@ -156,7 +156,7 @@
     .rsv .name { font-size: 17px; }
     .rsv .detail { grid-column: 1 / -1; font-size: 14px; }
     .rsv .acts { grid-row: 3; grid-column: 1 / -1; justify-content: flex-end; }
-    /* 3日・週：1日ずつ縦に並べる */
+    /* 週：1日ずつ縦に並べる */
     .cols { grid-template-columns: 1fr !important; gap: 8px; }
     .colhead { font-size: 16px; }
     .mini { font-size: 14px; }
@@ -164,10 +164,9 @@
     .month { gap: 3px; }
     .cell { min-height: 58px; padding: 4px; border-radius: 8px; gap: 2px; align-items: center; }
     .cell .dn { font-size: 14px; }
+    .cell .fullmark { align-self: center; font-size: 10px; padding: 0 4px; }
     .cell .minislots, .cell .ln, .cell .more, .cell .tot .p { display: none; }
     .cell .tot { font-size: 11px; color: var(--ink); font-weight: 700; }
-    .cell .fullmark { display: inline-block; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 0 4px; }
-    .cell.off .fullmark { display: none; }
     .row2 { grid-template-columns: 1fr; gap: 0; }
     .form { padding: 16px; }
     .chip { min-width: 56px; padding: 8px 10px; }
@@ -194,7 +193,7 @@
 
   <div class="daybar">
     <div class="views" id="views" role="group" aria-label="表示">
-      <button type="button" data-view="day">日</button><button type="button" data-view="3day">3日</button><button type="button" data-view="week">週</button><button type="button" data-view="month">月</button>
+      <button type="button" data-view="day">日</button><button type="button" data-view="week">週</button><button type="button" data-view="month">月</button>
     </div>
     <button class="btn" id="prev" type="button">◀ 前の日</button>
     <button class="btn" id="today" type="button">今日</button>
@@ -324,15 +323,14 @@
     const name = m ? m[1] : (t.trim().split(/[\s　（(、,]/)[0] || e.title)
     return name.trim() + '様'
   }
-  // ───── 表示の切り替え（日・3日・週・月） ─────
-  const VIEWS = { day: '日', '3day': '3日', week: '週', month: '月' }
+  // ───── 表示の切り替え（日・週・月） ─────
+  const VIEWS = { day: '日', week: '週', month: '月' }
   let view = VIEWS[localStorage.getItem('reserveAdminView')] ? localStorage.getItem('reserveAdminView') : 'day'
   let days = {} // 読んだ日の中身（日にち → その日）
   const dow = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay() }
   const md = (ds) => { const [, m, d] = ds.split('-').map(Number); return m + '/' + d + '（' + WD[dow(ds)] + '）' }
   const wdClass = (ds) => (dow(ds) === 6 ? ' sat' : dow(ds) === 0 ? ' sun' : '')
   function range() {
-    if (view === '3day') return [date, 3]
     if (view === 'week') return [addDays(date, -dow(date)), 7]
     if (view === 'month') {
       const first = date.slice(0, 8) + '01'
@@ -347,14 +345,14 @@
   function setView(v) {
     view = v; localStorage.setItem('reserveAdminView', v)
     document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)))
-    const unit = { day: '日', '3day': '3日', week: '週', month: '月' }[v]
+    const unit = VIEWS[v]
     $('prev').textContent = '◀ 前の' + unit; $('next').textContent = '次の' + unit + ' ▶'
     return load()
   }
   $('views').onclick = (ev) => { const b = ev.target.closest('[data-view]'); if (b) setView(b.dataset.view) }
   function step(n) {
     if (view === 'month') { const [y, m] = date.split('-').map(Number); date = ymd(new Date(y, m - 1 + n, 1)) }
-    else date = addDays(date, n * ({ day: 1, '3day': 3, week: 7 }[view]))
+    else date = addDays(date, n * (view === 'week' ? 7 : 1))
     load()
   }
   function load() {
@@ -399,7 +397,7 @@
       const ppl = live.reduce((n, e) => n + (e.people || 2), 0)
       return '<button type="button" class="cell' + (d.date.slice(0, 7) !== ym ? ' out' : '') + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '" data-day="' + d.date + '">' +
         '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
-        '<span class="minislots" style="margin:0">' + miniSlots(d) + '</span>' + lines +
+        (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
         (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
         (!d.closed && d.slots.some((s) => s.limit != null && s.left === 0) ? '<span class="fullmark">満席</span>' : '') + '</button>'

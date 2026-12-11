@@ -355,7 +355,7 @@
       doneTitle: 'ご予約を承りました', doneThanks: 'ご来店を心よりお待ちしております',
       doneMail: '確認のメールをお送りしました。<br>届かない場合は迷惑メールのフォルダもご確認ください。<br>変更・キャンセルはお電話にてご連絡ください。',
       title: (n) => esc(n) + '<br>ご予約', docTitle: (n) => n + '｜ご予約', reserveOnly: 'ご予約',
-      policy: (fee) => 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + fee.toLocaleString('ja-JP') + '円</b> のキャンセル料を頂戴いたします。<br>ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。',
+      policy: (fee, late) => 'ご来店<b>当日のキャンセル</b>は、<b>お1人さまにつき ' + fee.toLocaleString('ja-JP') + '円</b> のキャンセル料を頂戴いたします。<br>' + (late ? 'ご予約のお時間から<b>' + late + '分</b>を過ぎてもご来店がない場合は、お席を開放いたします。<br>' : '') + 'ご予約の変更・キャンセルは、お早めにお電話にてご連絡ください。',
       week: '日月火水木金土', calTitle: (y, m) => y + '年 ' + m + '月', prev: '前の月', next: '次の月',
       day: (y, m, d, w) => m + '月' + d + '日（' + '日月火水木金土'.charAt(w) + '）',
       pickDate: 'ご来店日をお選びください（線の入った日は承っておりません）', picked: (s) => '<b>' + s + '</b>　を選んでいます',
@@ -390,7 +390,7 @@
       doneTitle: 'Your reservation is confirmed', doneThanks: 'We look forward to welcoming you',
       doneMail: 'A confirmation email has been sent.<br>If you do not see it, please check your spam folder.<br>To change or cancel, please contact us by phone.',
       title: (n) => esc(n) + '<span class="t2">Reservation</span>', docTitle: (n) => n + ' | Reservation', reserveOnly: 'Reservation',
-      policy: (fee) => 'For <b>same-day cancellations</b>, a cancellation fee of <b>¥' + fee.toLocaleString('en-US') + ' per person</b> will be charged.<br>To change or cancel your reservation, please contact us by phone as early as possible.',
+      policy: (fee, late) => 'For <b>same-day cancellations</b>, a cancellation fee of <b>¥' + fee.toLocaleString('en-US') + ' per person</b> will be charged.<br>' + (late ? 'If you have not arrived <b>' + late + ' minutes</b> after your reservation time, your table will be released.<br>' : '') + 'To change or cancel your reservation, please contact us by phone as early as possible.',
       week: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], calTitle: (y, m) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y, prev: 'Previous month', next: 'Next month',
       day: (y, m, d, w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d,
       pickDate: 'Please choose a date (crossed-out dates are not available)', picked: (s) => 'Selected: <b>' + s + '</b>',
@@ -425,7 +425,7 @@
       doneTitle: '预约成功', doneThanks: '期待您的光临',
       doneMail: '确认邮件已发送。<br>如未收到，请检查垃圾邮件文件夹。<br>如需更改或取消，请致电联系我们。',
       title: (n) => esc(n) + '<br>预约', docTitle: (n) => n + '｜预约', reserveOnly: '预约',
-      policy: (fee) => '<b>到店当天取消</b>预约，将收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日元</b>的取消费。<br>如需更改或取消预约，请尽早致电联系我们。',
+      policy: (fee, late) => '<b>到店当天取消</b>预约，将收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日元</b>的取消费。<br>' + (late ? '如超过预约时间<b>' + late + '分钟</b>仍未到店，座位将不再保留。<br>' : '') + '如需更改或取消预约，请尽早致电联系我们。',
       week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上个月', next: '下个月',
       day: (y, m, d, w) => m + '月' + d + '日（周' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '请选择到店日期（划线的日期不接受预约）', picked: (s) => '已选择　<b>' + s + '</b>',
@@ -460,7 +460,7 @@
       doneTitle: '預約成功', doneThanks: '期待您的光臨',
       doneMail: '確認郵件已寄出。<br>如未收到，請檢查垃圾郵件資料夾。<br>如需更改或取消，請來電聯繫我們。',
       title: (n) => esc(n) + '<br>預約', docTitle: (n) => n + '｜預約', reserveOnly: '預約',
-      policy: (fee) => '<b>到店當天取消</b>預約，將收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日圓</b>的取消費。<br>如需更改或取消預約，請儘早來電聯繫我們。',
+      policy: (fee, late) => '<b>到店當天取消</b>預約，將收取<b>每位 ' + fee.toLocaleString('en-US') + ' 日圓</b>的取消費。<br>' + (late ? '如超過預約時間<b>' + late + '分鐘</b>仍未到店，座位將不再保留。<br>' : '') + '如需更改或取消預約，請儘早來電聯繫我們。',
       week: '日一二三四五六', calTitle: (y, m) => y + '年 ' + m + '月', prev: '上個月', next: '下個月',
       day: (y, m, d, w) => m + '月' + d + '日（週' + '日一二三四五六'.charAt(w) + '）',
       pickDate: '請選擇到店日期（劃線的日期不接受預約）', picked: (s) => '已選擇　<b>' + s + '</b>',
@@ -540,7 +540,7 @@
       const t = new Date(); const today = ymd(t); t.setDate(t.getDate() + 60)
       const en = { 南大門: 'Yakiniku Nandaimon Shinmachi', 帆立家: 'Aomori Hotateya', 柿源: 'Unagi Kakigen' }
       const label = { 南大門: '焼肉 南大門 新町店', 帆立家: '青森 帆立家', 柿源: 'うなぎの柿源' }
-      return { stores: BUILTIN.stores.map((s) => Object.assign({}, s, { label: label[s.name] || s.name, en: en[s.name] })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000 }
+      return { stores: BUILTIN.stores.map((s) => Object.assign({}, s, { label: label[s.name] || s.name, en: en[s.name] })), minDate: today, maxDate: ymd(t), closedDates: [], cancelFeePerPerson: 3000, lateReleaseMinutes: 15 }
     },
     getAvailability() {
       const slots = []
@@ -585,7 +585,7 @@
     document.querySelectorAll('[data-t]').forEach((el) => { if (el.hasAttribute('data-html')) el.innerHTML = t(el.dataset.t); else el.textContent = t(el.dataset.t) })
     $('name').placeholder = t('phNamePh'); $('phone').placeholder = t('phPhone'); $('email').placeholder = t('phEmail')
     if (!state.config) return
-    const policy = t('policy')(state.config.cancelFeePerPerson)
+    const policy = t('policy')(state.config.cancelFeePerPerson, state.config.lateReleaseMinutes)
     $('policy').innerHTML = policy; $('policy2').innerHTML = policy
     document.querySelectorAll('#stores .chip').forEach((b) => { b.textContent = storeLabel(b.dataset.store) })
     showTitle()
@@ -621,7 +621,7 @@
   // ───── はじめ ─────
   // お店の設定は、このページの中にも同じものを持っておく（Googleの返事を待たずに、すぐ画面を出すため）。
   // 開いたあとでGoogleから最新の設定を受け取り、違っていたらそちらに差しかえる。
-  // Code.gs の STORES・DAYS_AHEAD・CLOSED_DATES・CANCEL_FEE_PER_PERSON を変えたら、ここも合わせると表示が速いまま。
+  // Code.gs の STORES・DAYS_AHEAD・CLOSED_DATES・CANCEL_FEE_PER_PERSON・LATE_RELEASE_MINUTES を変えたら、ここも合わせると表示が速いまま。
   // 南大門のコース（Code.gs の STORES.南大門 と同じにする）
   const NANDAIMON_COURSES = [
       { id: 'mankitsu', price: 3300, img: 'https://han-eight.github.io/reserve/img/course-mankitsu.jpg',
@@ -655,14 +655,14 @@
       { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '', kidsAge: 'preschool', seatTypes: [] },
       { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-05'], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
     ],
-    daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000,
+    daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000, lateReleaseMinutes: 15,
   }
   function jstNow() { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) }
   function jstToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) }
   function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)) }
   function builtinConfig() {
     const today = jstToday()
-    return { stores: BUILTIN.stores, minDate: today, maxDate: addDays(today, BUILTIN.daysAhead), closedDates: BUILTIN.closedDates, cancelFeePerPerson: BUILTIN.cancelFeePerPerson }
+    return { stores: BUILTIN.stores, minDate: today, maxDate: addDays(today, BUILTIN.daysAhead), closedDates: BUILTIN.closedDates, cancelFeePerPerson: BUILTIN.cancelFeePerPerson, lateReleaseMinutes: BUILTIN.lateReleaseMinutes }
   }
 
   let fixedStore = null

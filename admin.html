@@ -93,6 +93,7 @@
   .chip small.cl { display: block; font-size: 12px; color: var(--ok); font-weight: 700; }
   .chip small.cl.few { color: var(--warn); } .chip small.cl.full { color: var(--accent); }
   .chip[aria-pressed=true] small.cl { color: #fff; }
+  .tablesAuto { font-size: 18px; font-weight: 700; padding: 6px 2px; }
   .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
@@ -225,8 +226,8 @@
       <div class="field"><label for="fDate">日にち</label><input type="date" id="fDate" required></div>
       <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
     </div>
-    <div class="field"><label>時間</label><div class="chips" id="fTimes"></div></div>
-    <div class="field" id="fTablesBox"><label>テーブル（人数に足りる数から選べます）</label><div class="chips" id="fTables"></div></div>
+    <div class="field" id="fTablesBox"><label>テーブル（人数から決まります）</label><div class="chips" id="fTables"></div></div>
+    <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
@@ -464,30 +465,42 @@
 
   // ───── 電話予約の入力 ─────
   const f = { time: '', tables: 0, day: null }
-  for (let n = 1; n <= 30; n++) $('fPeople').insertAdjacentHTML('beforeend', '<option value="' + n + '"' + (n === 2 ? ' selected' : '') + '>' + n + '名</option>')
+  $('fPeople').insertAdjacentHTML('beforeend', '<option value="">人数を選んでください</option>')
+  for (let n = 1; n <= 30; n++) $('fPeople').insertAdjacentHTML('beforeend', '<option value="' + n + '">' + n + '名</option>')
   function chips(box, values, current, label) {
     $(box).innerHTML = values.map((v) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + (String(v) === String(current)) + '">' + label(v) + '</button>').join('')
   }
-  function minTables() {
+  function tableOptions() {
     const people = Number($('fPeople').value) || 1
     const size = (f.day && f.day.tableSize) || 4
-    return Math.max(1, SNUG[store] && people === size + 1 ? 1 : Math.ceil(people / size))
+    return SNUG[store] && people === size + 1 ? [1, 2] : [Math.ceil(people / size)]
   }
   function renderForm() {
-    // 時間のボタンに、その日の残り（テーブル・件）を出す
+    // 人数を選ぶまでは、テーブルと時間は出さない（どちらも人数で変わる）
+    const chosen = !!$('fPeople').value
+    $('fTablesBox').hidden = !chosen || !TABLE_STORES[store]
+    $('fTimesBox').hidden = !chosen
+    if (!chosen) return
+    // テーブルの数は人数で決まる（4名テーブルなら 1〜4名=1、5〜8名=2…）。少し狭めで入れられるお店の5名だけ、1か2を選ぶ
+    let need = 1
+    if (TABLE_STORES[store]) {
+      const opts = tableOptions()
+      if (opts.indexOf(f.tables) < 0) f.tables = opts[opts.length - 1]
+      if (opts.length > 1) chips('fTables', opts, f.tables, (v) => v + 'テーブル' + (v === 1 ? '（少し狭め）' : ''))
+      else $('fTables').innerHTML = '<div class="tablesAuto">' + opts[0] + 'テーブル</div>'
+      need = f.tables
+    }
+    // 時間のボタンに、その日の残りと、この人数が入るかを出す
     const unit = TABLE_STORES[store] ? 'テーブル' : '件'
     chips('fTimes', SLOTS[store] || [], f.time, (v) => {
       const sl = f.day && f.day.slots.find((x) => x.time === v)
       if (!f.day) return v + '<small class="cl">読み込み中…</small>'
       if (f.day.closed) return v + '<small class="cl full">休みの日</small>'
       if (!sl || sl.limit == null) return v
-      return v + '<small class="cl' + (sl.left === 0 ? ' full' : sl.left <= 1 ? ' few' : '') + '">' + (sl.left === 0 ? '満席' : '残り' + sl.left + unit) + '</small>'
+      if (sl.left === 0) return v + '<small class="cl full">満席</small>'
+      if (sl.left < need) return v + '<small class="cl full">残り' + sl.left + unit + '・足りません</small>'
+      return v + '<small class="cl' + (sl.left - need <= 0 ? ' few' : '') + '">残り' + sl.left + unit + '</small>'
     })
-    $('fTablesBox').hidden = !TABLE_STORES[store]
-    // テーブルは、人数に足りる数からだけ選べる（20名なら5テーブルから）
-    const need = minTables()
-    if (f.tables && f.tables < need) f.tables = 0
-    chips('fTables', [0, need, need + 1, need + 2, need + 3], f.tables, (v) => v ? v + 'テーブル' : 'おまかせ（' + Math.ceil((Number($('fPeople').value) || 1) / ((f.day && f.day.tableSize) || 4)) + 'テーブル）')
   }
   $('fTimes').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.time = b.dataset.v; renderForm() } }
   $('fTables').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.tables = Number(b.dataset.v); renderForm() } }
@@ -498,10 +511,10 @@
     call('adminRange', want, 1).then((list) => { if ($('fDate').value === want) { f.day = list[0]; renderForm() } }).catch((e) => { $('fErr').textContent = e.message })
   }
   $('fDate').onchange = loadFormDay
-  $('fPeople').onchange = renderForm
+  $('fPeople').onchange = () => { f.tables = 0; renderForm() }
   $('addBtn').onclick = () => {
     f.time = ''; f.tables = 0
-    $('fDate').value = date; $('fPeople').value = '2'; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
+    $('fDate').value = date; $('fPeople').value = ''; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
   $('fCancel').onclick = () => $('dlg').close()
@@ -509,6 +522,7 @@
     ev.preventDefault()
     const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim() }
     if (!form.date) { $('fErr').textContent = '日にちを選んでください'; return }
+    if (!form.people) { $('fErr').textContent = '人数を選んでください'; return }
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }
     if (!form.name) { $('fErr').textContent = 'お名前を入れてください'; return }
     // 空きが足りないときは、念のため確かめる（お店の判断で入れることもあるので、止めはしない）

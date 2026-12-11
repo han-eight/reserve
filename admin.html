@@ -404,7 +404,7 @@
         (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
         (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
-        (!viewOnly && !d.closed && d.slots.some((s) => s.limit != null && s.left === 0) ? '<span class="fullmark">満席</span>' : '') + '</button>'
+        '</button>'
     }).join('') + '</div>'
   }
   $('multi').onclick = (ev) => { const b = ev.target.closest('[data-day]'); if (b) { date = b.dataset.day; setView('day') } }

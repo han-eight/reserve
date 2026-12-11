@@ -121,7 +121,7 @@
   .cell .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cell .ln.isnew { color: var(--new); font-weight: 700; }
   .cell .more, .cell .tot { color: var(--sub); }
-  .cell .fullmark { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 0 6px; }
+  .cell .sc { display: none; }
 
   /* ───── スマホ（幅が狭いとき） ───── */
   @media (max-width: 700px) {
@@ -160,13 +160,14 @@
     .cols { grid-template-columns: 1fr !important; gap: 8px; }
     .colhead { font-size: 16px; }
     .mini { font-size: 14px; }
-    /* 月：マスには数だけ。押すとその日が開く */
-    .month { gap: 3px; }
-    .cell { min-height: 58px; padding: 4px; border-radius: 8px; gap: 2px; align-items: center; }
+    /* 月：日付の下に、予約のある時間だけ「17時 2組」。押すとその日が開く */
+    main:has(.month) { padding-left: 4px; padding-right: 4px; }
+    .month { gap: 2px; }
+    .mhead { font-size: 12px; }
+    .cell { min-height: 50px; padding: 3px 1px; border-radius: 6px; gap: 0; align-items: center; line-height: 1.3; }
     .cell .dn { font-size: 14px; }
-    .cell .fullmark { align-self: center; font-size: 10px; padding: 0 4px; }
-    .cell .minislots, .cell .ln, .cell .more, .cell .tot .p { display: none; }
-    .cell .tot { font-size: 11px; color: var(--ink); font-weight: 700; }
+    .cell .ln, .cell .more, .cell .tot { display: none; }
+    .cell .sc { display: block; width: 100%; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
     .row2 { grid-template-columns: 1fr; gap: 0; }
     .form { padding: 16px; }
     .chip { min-width: 56px; padding: 8px 10px; }
@@ -403,6 +404,7 @@
         '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
         (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
         (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
+        '<div class="sc">' + d.slots.filter((s) => s.groups).map((s) => '<div>' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</div>').join('') + '</div>' +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
         '</button>'
     }).join('') + '</div>'

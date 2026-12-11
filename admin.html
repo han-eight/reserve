@@ -216,7 +216,7 @@
     <span class="date" id="dateLabel"></span>
     <input type="date" id="datePick" aria-label="日にちを選ぶ">
   </div>
-  <div class="closed" id="closed" hidden>この日はお休みの日です（ネット予約は受けていません）</div>
+  <div class="closed" id="closed" hidden>この日はネット予約を受けていません（お休み、またはランチのみの日など）</div>
   <div class="slots" id="slots"></div>
   <div id="list"></div>
   <div id="multi"></div>
@@ -390,7 +390,7 @@
     }).catch((e) => toast(e.message))
   }
   function miniSlots(d) {
-    if (d.closed) return '<span class="ms full">休み</span>'
+    if (d.closed) return '<span class="ms full">ネット受付なし</span>'
     if (viewOnly) return d.slots.map((s) => '<span class="ms cnt' + (s.groups ? '' : ' zero') + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</span>').join('')
     return d.slots.filter((s) => s.limit != null).map((s) => {
       const cls = s.left === 0 ? ' full' : s.left <= 1 ? ' few' : ''
@@ -418,7 +418,7 @@
       const ppl = live.reduce((n, e) => n + (e.people || 2), 0)
       return '<button type="button" class="cell' + (d.date.slice(0, 7) !== ym ? ' out' : '') + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '" data-day="' + d.date + '">' +
         '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
-        (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
+        (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">受付なし</span></span>' : '') + lines +
         '<div class="sc">' + d.slots.map((s, i) => s.groups ? '<div class="s' + i + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</div>' : '').join('') + '</div>' +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
         '</button>'
@@ -501,7 +501,7 @@
     chips('fTimes', SLOTS[store] || [], f.time, (v) => {
       const sl = f.day && f.day.slots.find((x) => x.time === v)
       if (!f.day) return v + '<small class="cl">読み込み中…</small>'
-      if (f.day.closed) return v + '<small class="cl full">休みの日</small>'
+      if (f.day.closed) return v + '<small class="cl full">ネット受付なしの日</small>'
       if (!sl || sl.limit == null) return v
       if (sl.left === 0) return v + '<small class="cl full">満席</small>'
       if (sl.left < need) return v + '<small class="cl full">残り' + sl.left + unit + '・足りません</small>'

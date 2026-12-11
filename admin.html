@@ -115,16 +115,20 @@
   .mini b { font-size: 15px; } .mini small { color: var(--sub); }
   .colempty { color: var(--faint); font-size: 14px; padding: 4px 2px; }
   /* 月 */
-  .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  main:has(.month) { max-width: none; padding-left: 10px; padding-right: 10px; }
+  .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .mhead { text-align: center; font-size: 14px; color: var(--sub); font-weight: 700; }
   .mhead.sat { color: #1d4f86; } .mhead.sun { color: var(--accent); }
-  .cell { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px; min-height: 120px; min-width: 0; font-size: 12px; color: var(--ink); vertical-align: top; display: flex; flex-direction: column; gap: 3px; }
+  .cell { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 3px 4px 4px; min-height: 64px; min-width: 0; font-size: 12px; line-height: 1.25; color: var(--ink); vertical-align: top; display: flex; flex-direction: column; gap: 2px; }
   .cell.out { opacity: .4; } .cell.today { border: 2px solid var(--ink); } .cell.off { background: #f3e8e8; }
-  .cell .dn { font-size: 16px; font-weight: 700; } .cell .dn.sat { color: #1d4f86; } .cell .dn.sun { color: var(--accent); }
+  .cell .dn { font-size: 14px; font-weight: 700; } .cell .dn.sat { color: #1d4f86; } .cell .dn.sun { color: var(--accent); }
   .cell .ms { font-size: 11px; padding: 1px 4px; }
-  .cell .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cell .ln.isnew { color: var(--new); font-weight: 700; }
-  .cell .more, .cell .tot { color: var(--sub); }
+  .cell .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; padding: 1px 4px; }
+  .cell .ln.s0 { background: #e3f1e8; } .cell .ln.s0 b { color: #23603f; }
+  .cell .ln.s1 { background: #e3edf9; } .cell .ln.s1 b { color: #1d4f86; }
+  .cell .ln.s2 { background: #efe6f7; } .cell .ln.s2 b { color: #5b3590; }
+  .cell .ln.isnew { box-shadow: inset 3px 0 0 var(--new); font-weight: 700; }
+  .cell .more, .cell .tot { color: var(--sub); font-size: 11px; text-align: right; margin-top: auto; }
   .cell .sc { display: none; }
 
   /* ───── スマホ（幅が狭いとき） ───── */
@@ -407,12 +411,13 @@
     const head = WD.map((w, i) => '<div class="mhead' + (i === 6 ? ' sat' : i === 0 ? ' sun' : '') + '">' + w + '</div>').join('')
     $('multi').innerHTML = '<div class="month">' + head + list.map((d) => {
       const live = d.events.filter((e) => !e.cancelled)
-      const lines = live.slice(0, 3).map((e) => '<div class="ln' + (e.net && !e.ack ? ' isnew' : '') + '">' + esc(e.time) + ' ' + esc(nameOf(e)) + ' ' + (e.people || '?') + '名</div>').join('')
+      // その日の予約を全部、時間ごとの色で並べる（17時＝緑・19時＝青・21時＝紫）
+      const slotIdx = (e) => Math.max(0, d.slots.findIndex((s) => s.time === e.slot))
+      const lines = live.map((e) => '<div class="ln s' + slotIdx(e) + (e.net && !e.ack ? ' isnew' : '') + '"><b>' + esc(e.time.replace(/:00$/, '時')) + '</b> ' + esc(nameOf(e).replace(/様$/, '')) + ' <b>' + (e.people || '?') + '名</b></div>').join('')
       const ppl = live.reduce((n, e) => n + (e.people || 2), 0)
       return '<button type="button" class="cell' + (d.date.slice(0, 7) !== ym ? ' out' : '') + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '" data-day="' + d.date + '">' +
         '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
         (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
-        (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
         '<div class="sc">' + d.slots.map((s, i) => s.groups ? '<div class="s' + i + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</div>' : '').join('') + '</div>' +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
         '</button>'

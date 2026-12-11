@@ -90,6 +90,9 @@
   .field input, .field select { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 14px; min-height: 48px; min-width: 64px; }
+  .chip small.cl { display: block; font-size: 12px; color: var(--ok); font-weight: 700; }
+  .chip small.cl.few { color: var(--warn); } .chip small.cl.full { color: var(--accent); }
+  .chip[aria-pressed=true] small.cl { color: #fff; }
   .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
@@ -455,22 +458,37 @@
   $('datePick').onchange = () => { if ($('datePick').value) { date = $('datePick').value; load() } }
 
   // ───── 電話予約の入力 ─────
-  const f = { time: '', tables: 0 }
+  const f = { time: '', tables: 0, day: null }
   for (let n = 1; n <= 30; n++) $('fPeople').insertAdjacentHTML('beforeend', '<option value="' + n + '"' + (n === 2 ? ' selected' : '') + '>' + n + '名</option>')
   function chips(box, values, current, label) {
     $(box).innerHTML = values.map((v) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + (String(v) === String(current)) + '">' + label(v) + '</button>').join('')
   }
   function renderForm() {
-    chips('fTimes', SLOTS[store] || [], f.time, (v) => v)
+    // 時間のボタンに、その日の残り（テーブル・件）を出す
+    const unit = TABLE_STORES[store] ? 'テーブル' : '件'
+    chips('fTimes', SLOTS[store] || [], f.time, (v) => {
+      const sl = f.day && f.day.slots.find((x) => x.time === v)
+      if (!f.day) return v + '<small class="cl">読み込み中…</small>'
+      if (f.day.closed) return v + '<small class="cl full">休みの日</small>'
+      if (!sl || sl.limit == null) return v
+      return v + '<small class="cl' + (sl.left === 0 ? ' full' : sl.left <= 1 ? ' few' : '') + '">' + (sl.left === 0 ? '満席' : '残り' + sl.left + unit) + '</small>'
+    })
     $('fTablesBox').hidden = !TABLE_STORES[store]
     chips('fTables', [0, 1, 2, 3, 4], f.tables, (v) => v ? v + 'テーブル' : 'おまかせ')
   }
   $('fTimes').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.time = b.dataset.v; renderForm() } }
   $('fTables').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.tables = Number(b.dataset.v); renderForm() } }
+  function loadFormDay() {
+    const want = $('fDate').value
+    f.day = days[want] || null; renderForm()
+    if (!want) return
+    call('adminRange', want, 1).then((list) => { if ($('fDate').value === want) { f.day = list[0]; renderForm() } }).catch((e) => { $('fErr').textContent = e.message })
+  }
+  $('fDate').onchange = loadFormDay
   $('addBtn').onclick = () => {
     f.time = ''; f.tables = 0
     $('fDate').value = date; $('fPeople').value = '2'; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
-    renderForm(); $('dlg').showModal()
+    $('dlg').showModal(); loadFormDay()
   }
   $('fCancel').onclick = () => $('dlg').close()
   $('form').onsubmit = (ev) => {
@@ -480,7 +498,7 @@
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }
     if (!form.name) { $('fErr').textContent = 'お名前を入れてください'; return }
     // 空きが足りないときは、念のため確かめる（お店の判断で入れることもあるので、止めはしない）
-    const fd = days[form.date]
+    const fd = f.day && f.day.date === form.date ? f.day : days[form.date]
     if (fd) {
       const s = fd.slots.find((x) => x.time === form.time)
       const need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)

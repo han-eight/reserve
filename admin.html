@@ -171,6 +171,8 @@
     .form { padding: 16px; }
     .chip { min-width: 56px; padding: 8px 10px; }
   }
+  .ms.cnt { background: #efeae2; color: var(--ink); }
+  .ms.cnt.zero { color: var(--faint); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
   .gate { max-width: 480px; margin: 80px auto; background: var(--card); border-radius: 16px; padding: 24px; text-align: center; }
@@ -179,7 +181,7 @@
 </head>
 <body>
 <div class="top">
-  <div><h1 id="storeName">予約管理</h1><div class="sub">ネット予約・電話予約（お店のGoogleカレンダー）</div></div>
+  <div><h1 id="storeName">予約管理</h1><div class="sub" id="subTitle">ネット予約・電話予約（お店のGoogleカレンダー）</div></div>
   <div class="grow"></div>
   <button class="btn ghost" id="soundBtn" type="button">🔔<span class="hide-sm"> 音を出す</span></button>
   <button class="btn primary" id="addBtn" type="button">＋ 電話予約<span class="hide-sm">を入れる</span></button>
@@ -264,6 +266,7 @@
   const WD = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (ds) => { const [y, m, d] = ds.split('-').map(Number); return m + '月' + d + '日（' + WD[new Date(y, m - 1, d).getDay()] + '）' }
   let date = jstToday()
+  let viewOnly = false
 
   if (!key) {
     $('app').innerHTML = '<div class="gate"><h2>この画面を開けません</h2><p>お店に配った予約管理のURLから開いてください。</p></div>'
@@ -374,6 +377,7 @@
   }
   function miniSlots(d) {
     if (d.closed) return '<span class="ms full">休み</span>'
+    if (viewOnly) return d.slots.map((s) => '<span class="ms cnt' + (s.groups ? '' : ' zero') + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</span>').join('')
     return d.slots.filter((s) => s.limit != null).map((s) => {
       const cls = s.left === 0 ? ' full' : s.left <= 1 ? ' few' : ''
       return '<span class="ms' + cls + '">' + s.time.replace(/:00$/, '時') + ' ' + (s.left === 0 ? '満席' : '残' + s.left) + '</span>'
@@ -400,7 +404,7 @@
         (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
         (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
-        (!d.closed && d.slots.some((s) => s.limit != null && s.left === 0) ? '<span class="fullmark">満席</span>' : '') + '</button>'
+        (!viewOnly && !d.closed && d.slots.some((s) => s.limit != null && s.left === 0) ? '<span class="fullmark">満席</span>' : '') + '</button>'
     }).join('') + '</div>'
   }
   $('multi').onclick = (ev) => { const b = ev.target.closest('[data-day]'); if (b) { date = b.dataset.day; setView('day') } }
@@ -408,6 +412,7 @@
     const d = day
     $('closed').hidden = !d.closed
     $('slots').innerHTML = d.slots.map((s) => {
+      if (viewOnly) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left"><b>' + s.groups + '</b> 組</div><div class="sum">' + s.people + '名</div></div>'
       if (s.limit == null) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">上限なし</div><div class="sum">' + s.groups + '組・' + s.people + '名</div></div>'
       const used = s.limit - s.left
       const cls = s.left === 0 ? 'full' : s.left <= 1 ? 'few' : ''
@@ -433,7 +438,7 @@
     ].filter(Boolean).join('　')
     return '<div class="rsv' + (e.cancelled ? ' cancelled' : '') + '"><div class="time">' + esc(e.time) + '</div>' +
       '<div class="name">' + esc(nameOf(e)) + tags + (e.cancelled ? '<span class="tag tel">キャンセル</span>' : '') + '</div>' +
-      '<div class="acts">' + (e.cancelled ? '' : '<button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
+      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
       '<div class="detail">' + detail + '</div></div>'
   }
   $('list').onclick = (ev) => {
@@ -486,8 +491,19 @@
   }
 
   // ───── 1分ごとに新しくする ─────
-  function refresh() { return Promise.all([loadNews().catch((e) => toast(e.message)), load()]) }
-  loadNews().catch((e) => toast(e.message)); setView(view)
+  function refresh() { return Promise.all([viewOnly ? null : loadNews().catch((e) => toast(e.message)), load()]) }
+  call('adminRole').then((role) => {
+    viewOnly = role === 'view'
+    if (viewOnly) {
+      // 見るだけ用：入力・取り消し・新着の確認はなし。空き（残り・満席）は出さず、件数だけ
+      $('addBtn').hidden = true; $('soundBtn').hidden = true
+      $('subTitle').textContent = '予約の件数を見るだけの画面です'
+    } else loadNews().catch((e) => toast(e.message))
+    setView(view)
+  }).catch((e) => {
+    $('app').innerHTML = '<div class="gate"><h2>この画面を開けません</h2><p>' + esc(e.message) + '</p></div>'
+    $('addBtn').hidden = true; $('soundBtn').hidden = true
+  })
   setInterval(() => { if (!$('dlg').open) refresh() }, 60000)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
 })()

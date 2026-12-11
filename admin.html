@@ -171,6 +171,10 @@
     .cell .dn { font-size: 14px; }
     .cell .ln, .cell .more, .cell .tot { display: none; }
     .cell .sc { display: block; width: 100%; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+    .cell .sc div { border-radius: 4px; margin-top: 2px; }
+    .cell .sc .s0 { background: #e3f1e8; color: #23603f; }
+    .cell .sc .s1 { background: #e3edf9; color: #1d4f86; }
+    .cell .sc .s2 { background: #efe6f7; color: #5b3590; }
     .row2 { grid-template-columns: 1fr; gap: 0; }
     .form { padding: 16px; }
     .chip { min-width: 56px; padding: 8px 10px; }
@@ -222,7 +226,7 @@
       <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
     </div>
     <div class="field"><label>時間</label><div class="chips" id="fTimes"></div></div>
-    <div class="field" id="fTablesBox"><label>テーブル（空けると人数から数えます）</label><div class="chips" id="fTables"></div></div>
+    <div class="field" id="fTablesBox"><label>テーブル（人数に足りる数から選べます）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
@@ -242,6 +246,7 @@
   const LABEL = { 帆立家: '青森 帆立家', 南大門: '焼肉 南大門 新町店', 柿源: 'うなぎの柿源' }
   const SLOTS = { 帆立家: ['17:00', '19:00', '21:00'], 南大門: ['17:00', '19:00', '21:00'], 柿源: ['17:00', '19:00'] }
   const TABLE_STORES = { 帆立家: true, 南大門: true }
+  const SNUG = { 帆立家: true } // 4名テーブルに5名（少し狭め）も入れられるお店
   const $ = (id) => document.getElementById(id)
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
@@ -407,7 +412,7 @@
         '<span class="dn' + wdClass(d.date) + '">' + Number(d.date.slice(8)) + '</span>' +
         (d.closed ? '<span class="minislots" style="margin:0"><span class="ms full">休み</span></span>' : '') + lines +
         (live.length > 3 ? '<div class="more">ほか ' + (live.length - 3) + '件</div>' : '') +
-        '<div class="sc">' + d.slots.filter((s) => s.groups).map((s) => '<div>' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</div>').join('') + '</div>' +
+        '<div class="sc">' + d.slots.map((s, i) => s.groups ? '<div class="s' + i + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</div>' : '').join('') + '</div>' +
         (live.length ? '<div class="tot">' + live.length + '組<span class="p">・' + ppl + '名</span></div>' : '') +
         '</button>'
     }).join('') + '</div>'
@@ -463,6 +468,11 @@
   function chips(box, values, current, label) {
     $(box).innerHTML = values.map((v) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + (String(v) === String(current)) + '">' + label(v) + '</button>').join('')
   }
+  function minTables() {
+    const people = Number($('fPeople').value) || 1
+    const size = (f.day && f.day.tableSize) || 4
+    return Math.max(1, SNUG[store] && people === size + 1 ? 1 : Math.ceil(people / size))
+  }
   function renderForm() {
     // 時間のボタンに、その日の残り（テーブル・件）を出す
     const unit = TABLE_STORES[store] ? 'テーブル' : '件'
@@ -474,7 +484,10 @@
       return v + '<small class="cl' + (sl.left === 0 ? ' full' : sl.left <= 1 ? ' few' : '') + '">' + (sl.left === 0 ? '満席' : '残り' + sl.left + unit) + '</small>'
     })
     $('fTablesBox').hidden = !TABLE_STORES[store]
-    chips('fTables', [0, 1, 2, 3, 4], f.tables, (v) => v ? v + 'テーブル' : 'おまかせ')
+    // テーブルは、人数に足りる数からだけ選べる（20名なら5テーブルから）
+    const need = minTables()
+    if (f.tables && f.tables < need) f.tables = 0
+    chips('fTables', [0, need, need + 1, need + 2, need + 3], f.tables, (v) => v ? v + 'テーブル' : 'おまかせ（' + Math.ceil((Number($('fPeople').value) || 1) / ((f.day && f.day.tableSize) || 4)) + 'テーブル）')
   }
   $('fTimes').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.time = b.dataset.v; renderForm() } }
   $('fTables').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.tables = Number(b.dataset.v); renderForm() } }
@@ -485,6 +498,7 @@
     call('adminRange', want, 1).then((list) => { if ($('fDate').value === want) { f.day = list[0]; renderForm() } }).catch((e) => { $('fErr').textContent = e.message })
   }
   $('fDate').onchange = loadFormDay
+  $('fPeople').onchange = renderForm
   $('addBtn').onclick = () => {
     f.time = ''; f.tables = 0
     $('fDate').value = date; $('fPeople').value = '2'; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''

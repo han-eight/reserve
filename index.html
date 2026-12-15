@@ -76,6 +76,8 @@
   .cal-day.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; opacity: .6; }
   .cal-day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .cal-day:disabled { color: var(--faint); cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--line); }
+  .walkin { font-size: 13px; line-height: 1.7; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #f3efe6; color: var(--ink, #333); }
+  .walkin b { font-weight: 700; }
   .cal-picked { font-size: 13px; margin: 10px 2px 0; color: var(--sub); }
   .cal-picked b { color: var(--ink); font-weight: 600; font-size: 18px; letter-spacing: .06em; }
 
@@ -241,6 +243,7 @@
       <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
       <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
+      <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。</p>
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
         <div><span class="party-k"><span data-t="adults">大人</span><small id="adultsAge"></small></span><select id="adults" aria-label="adults"></select></div>
@@ -365,6 +368,7 @@
       seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてのお席', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
+      walkIn: 'ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。',
       sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',
       noSeat: (t, n) => t + ' は ' + n + '名さまのお席がご用意できません。別の時間をお選びください。',
       badPhone: '電話番号をご確認ください（例：090-1234-5678）', badEmail: 'メールアドレスをご確認ください',
@@ -400,6 +404,7 @@
       seating: 'Seating', seatOne: 'One table', seatOneSub: (n) => 'A little snug for ' + n, seatTwo: 'Two tables', seatTwoSub: 'Seated separately', seatNoTwo: 'Two tables are not available at this time.', kSeat: 'Seating', seatLine: (k) => k === 1 ? 'One table (a little snug)' : 'Two tables (seated separately)',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
       noOnline: 'Online reservations are not available on this day.',
+      walkIn: 'Even when online reservations are full, <b>walk-in guests are always welcome.</b><br>Please note that you may need to wait when we are busy.',
       sPast: 'Closed', sFull: 'Full', sNo: 'Unavailable', sFew: 'Few left', sOk: 'Available',
       noSeat: (t, n) => 'We cannot seat ' + n + ' at ' + t + '. Please choose another time.',
       badPhone: 'Please check the phone number (with country code, e.g. +1 555 123 4567)', badEmail: 'Please check the email address',
@@ -435,6 +440,7 @@
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍挤', seatTwo: '两桌', seatTwoSub: '分开就座', seatNoTwo: '该时段没有两桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍挤）' : '两桌（分开就座）',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
       noOnline: '当天不接受网上预约。',
+      walkIn: '即使网上预约已满，<b>也欢迎您直接到店用餐。</b><br>客满时可能需要稍作等候，敬请谅解。',
       sPast: '已截止', sFull: '已满', sNo: '无空位', sFew: '少量剩余', sOk: '有空位',
       noSeat: (t, n) => t + ' 无法安排 ' + n + ' 位的座位，请选择其他时间。',
       badPhone: '请确认电话号码（请加国家代码，例：+86 138 0000 0000）', badEmail: '请确认电子邮箱',
@@ -470,6 +476,7 @@
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍擠', seatTwo: '兩桌', seatTwoSub: '分開就座', seatNoTwo: '該時段沒有兩桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍擠）' : '兩桌（分開就座）',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
       noOnline: '當天不接受網路預約。',
+      walkIn: '即使網路預約已滿，<b>也歡迎您直接到店用餐。</b><br>客滿時可能需要稍作等候，敬請見諒。',
       sPast: '已截止', sFull: '已滿', sNo: '無空位', sFew: '少量剩餘', sOk: '有空位',
       noSeat: (t, n) => t + ' 無法安排 ' + n + ' 位的座位，請選擇其他時間。',
       badPhone: '請確認電話號碼（請加國碼，例：+886 912 345 678）', badEmail: '請確認電子郵件',
@@ -652,7 +659,7 @@
   const BUILTIN = {
     stores: [
       { name: '南大門', label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-06'], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [] },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [] },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, walkIn: true, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [] },
       { name: '柿源', label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-05'], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000, lateReleaseMinutes: 15,
@@ -970,6 +977,7 @@
     }
   }
   function update() {
+    $('walkIn').hidden = !(state.store && storeConf() && storeConf().walkIn)
     const v = values()
     const planOk = !storeCourses().length || v.plan === 'seat' || (v.plan === 'course' && !!v.course)
     const seatOk = !seatChoice() || v.tables === 1 || v.tables === 2

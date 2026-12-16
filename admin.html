@@ -270,12 +270,12 @@
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
     <h2 id="fTitle">電話予約を入れる</h2>
-    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・テーブルを編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
+    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・席を編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
     <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
     <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
     <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
-    <div class="field" id="fTablesBox"><label>テーブル（人数から決まります）</label><div class="chips" id="fTables"></div></div>
+    <div class="field" id="fTablesBox"><label>席（人数から決まります）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
     <div class="err" id="fErr"></div>
@@ -394,7 +394,7 @@
   // 予定の名前から、お客さまの名前だけを取り出す（例：「2人　ぼぼ様」→ ぼぼ様、「川村2名」→ 川村様）
   function nameOf(e) {
     const t = e.title.replace(/^(【(ネット予約|キャンセル)】)+/, '')
-      .replace(/[0-9０-９]+\s*(名|人)(様)?/g, ' ').replace(/[0-9０-９]+\s*(テーブル|卓)/g, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/大人|子ども|子供/g, ' ')
+      .replace(/[0-9０-９]+\s*(名|人)(様)?/g, ' ').replace(/[0-9０-９]+\s*(テーブル|卓|席)/g, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/大人|子ども|子供/g, ' ')
     const m = t.match(/^[\s　]*(.+?)\s*(さま|様)/)
     const name = m ? m[1] : (t.trim().split(/[\s　（(、,]/)[0] || e.title)
     return name.trim() + '様'
@@ -460,7 +460,7 @@
     const today = jstToday()
     $('multi').innerHTML = '<div class="cols" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">' + list.map((d) => {
       const evs = d.events.map((e) => '<button type="button" class="mini' + (e.net ? ' net' : '') + (e.net && !e.ack && !e.cancelled ? ' isnew' : '') + (e.cancelled ? ' cancelled' : '') + '" data-day="' + d.date + '">' +
-        '<b>' + esc(e.time) + '</b> ' + esc(nameOf(e)) + '<br><small>' + (e.people ? e.people + '名' : '人数?') + (e.tables ? '・' + e.tables + 'テーブル' : '') + '・' + (e.net ? 'ネット' : '電話など') + (e.net && !e.ack && !e.cancelled ? '・新着' : '') + '</small></button>').join('')
+        '<b>' + esc(e.time) + '</b> ' + esc(nameOf(e)) + '<br><small>' + (e.people ? e.people + '名' : '人数?') + (e.tables ? '・' + e.tables + '席' : '') + '・' + (e.net ? 'ネット' : '電話など') + (e.net && !e.ack && !e.cancelled ? '・新着' : '') + '</small></button>').join('')
       return '<div class="col' + (d.date === today ? ' today' : '') + (d.closed ? ' off' : '') + '"><button type="button" class="colhead' + wdClass(d.date) + '" data-day="' + d.date + '">' + md(d.date) + (d.date === today ? ' 今日' : '') + '</button>' +
         '<div class="minislots">' + miniSlots(d) + '</div>' + (evs || '<div class="colempty">予約なし</div>') + '</div>'
     }).join('') + '</div>'
@@ -495,7 +495,7 @@
       const used = s.limit - s.left
       const cls = s.left === 0 ? 'full' : s.left <= 1 ? 'few' : ''
       return '<div class="slot"><div class="t">' + s.time + '</div>' +
-        '<div class="left ' + cls + '">' + (s.left === 0 ? '<b>満席</b>' : '残り <b>' + s.left + '</b> ' + (TABLE_STORES[store] ? 'テーブル' : '件')) + '</div>' +
+        '<div class="left ' + cls + '">' + (s.left === 0 ? '<b>満席</b>' : '残り <b>' + s.left + '</b> ' + (TABLE_STORES[store] ? '席' : '件')) + '</div>' +
         dotsHtml(s.limit, used) +
         '<div class="sum">' + s.groups + '組・' + s.people + '名<span class="lim">（枠 ' + s.limit + '）</span></div>' + pillsHtml(d, s) + '</div>'
     }).join('')
@@ -508,7 +508,7 @@
   function groupSum(list) {
     const live = list.filter((e) => !e.cancelled)
     const t = live.reduce((n, e) => n + tablesOf(e), 0)
-    return '<small>' + live.length + '組・' + live.reduce((n, e) => n + (e.people || 2), 0) + '名' + (t ? '・' + t + 'テーブル' : '') + '</small>'
+    return '<small>' + live.length + '組・' + live.reduce((n, e) => n + (e.people || 2), 0) + '名' + (t ? '・' + t + '席' : '') + '</small>'
   }
   // 枠の数だけ丸を並べる。埋まった分は塗りつぶす（枠をこえた分は、色ちがいの丸を足す）
   function dotsHtml(limit, used) {
@@ -518,7 +518,7 @@
   }
   // その枠に入っている予約を「○○様 3名 1テーブル」の形で並べる
   function pillsHtml(d, s) {
-    const unit = TABLE_STORES[store] ? 'テーブル' : ''
+    const unit = TABLE_STORES[store] ? '席' : ''
     return '<div class="pills">' + d.events.filter((e) => e.slot === s.time && !e.cancelled).map((e) => {
       const n = e.tables || (unit && d.tableSize ? Math.ceil((e.people || 2) / d.tableSize) : 0)
       return '<div class="pill' + (e.net && !e.ack ? ' new' : '') + '"><b>' + esc(nameOf(e)) + '</b><span><i>' + (e.people ? e.people + '名' : '人数?') + (n && unit ? '<u>・</u></i><i>' + n + unit : '') + '</i></span></div>'
@@ -534,14 +534,14 @@
     const name = nameOf(e).replace(/様$/, '')
     let t = e.title.replace(/^(【(ネット予約|キャンセル)】)+/, '')
     if (name && t.indexOf(name) === 0) t = t.slice(name.length).replace(/^\s*(さま|様)/, '')
-    return t.replace(/[0-9０-９]+\s*(名|人)(様)?/, ' ').replace(/[0-9０-９]+\s*(テーブル|卓)/, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/[\s　]+/g, ' ').trim()
+    return t.replace(/[0-9０-９]+\s*(名|人)(様)?/, ' ').replace(/[0-9０-９]+\s*(テーブル|卓|席)/, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/[\s　]+/g, ' ').trim()
   }
   function rsvHtml(e) {
     const tags = (e.net ? '<span class="tag net">ネット</span>' : '<span class="tag tel">電話など</span>') +
       (e.net && !e.ack && !e.cancelled ? '<span class="tag new">新着</span>' : '') +
       (!e.people && !e.cancelled ? '<span class="tag warn">人数が読めません（2名で数えています）</span>' : '')
     const detail = [
-      '<b class="pt">' + [e.people ? e.people + '名' : '人数?', tablesOf(e) ? tablesOf(e) + 'テーブル' : ''].filter(Boolean).join('・') + '</b>',
+      '<b class="pt">' + [e.people ? e.people + '名' : '人数?', tablesOf(e) ? tablesOf(e) + '席' : ''].filter(Boolean).join('・') + '</b>',
       e.phone ? '☎ <a href="tel:' + esc(e.phone.replace(/[^\d+]/g, '')) + '">' + esc(e.phone) + '</a>' : '',
       esc(extraOf(e)),
     ].filter(Boolean).join('　')
@@ -607,12 +607,12 @@
     if (chosen && TABLE_STORES[store]) {
       const opts = tableOptions()
       if (opts.indexOf(f.tables) < 0) f.tables = opts[opts.length - 1]
-      if (opts.length > 1) chips('fTables', opts, f.tables, (v) => v + 'テーブル' + (v < opts[opts.length - 1] ? '（少し狭め）' : ''))
-      else $('fTables').innerHTML = '<div class="tablesAuto">' + opts[0] + 'テーブル</div>'
+      if (opts.length > 1) chips('fTables', opts, f.tables, (v) => v + '席' + (v < opts[opts.length - 1] ? '（少し狭め）' : ''))
+      else $('fTables').innerHTML = '<div class="tablesAuto">' + opts[0] + '席</div>'
       need = f.tables
     }
     // 時間のボタンに、その日の残りと、この人数が入るかを出す
-    const unit = TABLE_STORES[store] ? 'テーブル' : '件'
+    const unit = TABLE_STORES[store] ? '席' : '件'
     chips('fTimes', SLOTS[store] || [], f.time, (v) => {
       const sl = f.day && f.day.slots.find((x) => x.time === v)
       if (!f.day) return v + '<small class="cl">読み込み中…</small>'

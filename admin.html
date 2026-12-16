@@ -57,6 +57,19 @@
   .slot .left.full { color: var(--accent); }
   .slot .left.few { color: var(--warn); }
   .slot .sum { color: var(--sub); font-size: 14px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+  .dots i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9b0a2; background: #fff; }
+  .dots i.on { background: var(--ink); border-color: var(--ink); }
+  .dots i.over { background: var(--accent); border-color: var(--accent); }
+  .pills { display: grid; gap: 6px; margin-top: 10px; }
+  .pills:empty { display: none; }
+  .pill { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; background: #f3efe6; border-radius: 999px; padding: 6px 14px; font-size: 15px; }
+  .pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill span { color: var(--sub); white-space: nowrap; font-size: 14px; }
+  .pill.new { background: #fbe9e3; box-shadow: inset 0 0 0 2px var(--accent); }
+  .listbox { background: #efe9dd; border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 2px; }
+  .listhead { font-size: 15px; font-weight: 700; color: var(--sub); margin-bottom: 10px; letter-spacing: .05em; }
+  .listbox .group h3 span { display: inline-block; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 12px; font-size: 16px; }
   .bar { height: 8px; background: #eee8df; border-radius: 4px; margin: 8px 0 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ok); }
   .bar i.few { background: var(--warn); }
@@ -164,6 +177,11 @@
     .daybar .date { flex: 1 0 100%; font-size: 20px; margin: 0; }
     .daybar input[type=date] { flex: 1 0 100%; min-height: 44px; }
     .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .slot { min-width: 0; }
+    .dots { gap: 5px; } .dots i { width: 18px; height: 18px; }
+    .pill { flex-direction: column; align-items: stretch; gap: 0; border-radius: 10px; padding: 4px 8px; font-size: 13px; min-width: 0; }
+    .pill span { font-size: 12px; }
+    .listbox { padding: 10px 8px 0; }
     .slot { padding: 8px 10px; border-radius: 10px; }
     .slot .t { font-size: 17px; }
     .slot .left { font-size: 12px; white-space: nowrap; }
@@ -459,13 +477,27 @@
       const cls = s.left === 0 ? 'full' : s.left <= 1 ? 'few' : ''
       return '<div class="slot"><div class="t">' + s.time + '</div>' +
         '<div class="left ' + cls + '">' + (s.left === 0 ? '<b>満席</b>' : '残り <b>' + s.left + '</b> ' + (TABLE_STORES[store] ? 'テーブル' : '件')) + '</div>' +
-        '<div class="bar"><i class="' + cls + '" style="width:' + Math.min(100, Math.round(used / s.limit * 100)) + '%"></i></div>' +
-        '<div class="sum">' + s.groups + '組・' + s.people + '名（枠 ' + s.limit + '）</div></div>'
+        dotsHtml(s.limit, used) +
+        '<div class="sum">' + s.groups + '組・' + s.people + '名（枠 ' + s.limit + '）</div>' + pillsHtml(d, s) + '</div>'
     }).join('')
     const groups = {}
     d.events.forEach((e) => { (groups[e.slot] = groups[e.slot] || []).push(e) })
     const keys = Object.keys(groups).sort()
-    $('list').innerHTML = keys.length ? keys.map((k) => '<div class="group"><h3>' + k + ' の枠</h3>' + groups[k].map(rsvHtml).join('') + '</div>').join('') : '<div class="empty">この日の予約はまだありません。</div>'
+    $('list').innerHTML = keys.length ? '<div class="listbox"><div class="listhead">予約の一覧</div>' + keys.map((k) => '<div class="group"><h3><span>' + k + ' の枠</span></h3>' + groups[k].map(rsvHtml).join('') + '</div>').join('') + '</div>' : '<div class="empty">この日の予約はまだありません。</div>'
+  }
+  // 枠の数だけ丸を並べる。埋まった分は塗りつぶす（枠をこえた分は、色ちがいの丸を足す）
+  function dotsHtml(limit, used) {
+    let h = ''
+    for (let i = 0; i < Math.max(limit, used); i++) h += '<i class="' + (i >= limit ? 'over' : i < used ? 'on' : '') + '"></i>'
+    return '<div class="dots" aria-label="' + limit + '枠のうち' + used + '枠が埋まっています">' + h + '</div>'
+  }
+  // その枠に入っている予約を「○○様 3名 1テーブル」の形で並べる
+  function pillsHtml(d, s) {
+    const unit = TABLE_STORES[store] ? 'テーブル' : ''
+    return '<div class="pills">' + d.events.filter((e) => e.slot === s.time && !e.cancelled).map((e) => {
+      const n = e.tables || (unit && d.tableSize ? Math.ceil((e.people || 2) / d.tableSize) : 0)
+      return '<div class="pill' + (e.net && !e.ack ? ' new' : '') + '"><b>' + esc(nameOf(e)) + '</b><span>' + (e.people ? e.people + '名' : '人数?') + (n && unit ? '・' + n + unit : '') + '</span></div>'
+    }).join('') + '</div>'
   }
   function rsvHtml(e) {
     const tags = (e.net ? '<span class="tag net">ネット</span>' : '<span class="tag tel">電話など</span>') +

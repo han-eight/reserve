@@ -229,7 +229,7 @@
     <p class="eyebrow">ONLINE RESERVATION</p>
     <h1 id="title">ご予約</h1>
     <div class="rule"></div>
-    <p class="lead" id="lead" data-t="lead">ご来店の日時と人数をお選びください</p>
+    <p class="lead" id="lead" data-t="lead">ご来店の人数と日時をお選びください</p>
   </header>
 
   <!-- 入力 -->
@@ -240,14 +240,7 @@
     </div>
 
     <div class="card">
-      <div class="step"><span class="n">02</span><span data-t="stWhen">日にち・時間・人数</span></div>
-      <label><span data-t="date">日にち</span><span class="req" data-t="req">必須</span></label>
-      <div class="cal" id="cal"></div>
-      <input type="hidden" id="date">
-      <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
-      <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
-      <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
-      <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。</p>
+      <div class="step"><span class="n">02</span><span data-t="stWhen">人数・日にち・時間</span></div>
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
         <div><span class="party-k"><span data-t="adults">大人</span><small id="adultsAge"></small></span><select id="adults" aria-label="adults"></select></div>
@@ -255,6 +248,15 @@
       </div>
       <input type="hidden" id="people" value="2">
       <p class="party-total" id="peopleTotal"></p>
+      <p class="note" id="bigParty"></p>
+      <label><span data-t="date">日にち</span><span class="req" data-t="req">必須</span></label>
+      <div class="cal" id="cal"></div>
+      <input type="hidden" id="date">
+      <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
+      <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
+      <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
+      <div class="field-error" id="peopleErr"></div>
+      <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。</p>
       <div id="seatBox" hidden>
         <label><span data-t="seating">お席</span><span class="req" data-t="req">必須</span></label>
         <div class="plans">
@@ -263,8 +265,6 @@
         </div>
         <div class="field-error" id="seatErr"></div>
       </div>
-      <div class="field-error" id="peopleErr"></div>
-      <p class="note" id="bigParty"></p>
       <div id="planBox" hidden>
         <label><span data-t="plan">ご予約の内容</span><span class="req" data-t="req">必須</span></label>
         <div class="plans">
@@ -351,8 +351,8 @@
   const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant']
   const T = {
     ja: {
-      lead: 'ご来店の日時と人数をお選びください',
-      stStore: '店舗', stWhen: '日にち・時間・人数', stContact: 'ご連絡先', stCancel: 'キャンセルについて',
+      lead: 'ご来店の人数と日時をお選びください',
+      stStore: '店舗', stWhen: '人数・日にち・時間', stContact: 'ご連絡先', stCancel: 'キャンセルについて',
       date: '日にち', time: '時間', people: '人数', name: 'お名前（カタカナ）', phone: '電話番号', email: 'メールアドレス', note: 'ご要望',
       noteOpt: '任意（アレルギー・お子さま連れ など）', req: '必須',
       phNamePh: '例）ハチノヘ タロウ', phPhone: '例）090-1234-5678', phEmail: '例）taro@example.com',
@@ -387,8 +387,8 @@
       drinkAdd: 'タップして追加', drinkAdded: '追加しました', withDrink: (m) => '＋飲み放題' + m + '分',
     },
     en: {
-      lead: 'Please choose your date, time and number of guests',
-      stStore: 'Restaurant', stWhen: 'Date, Time & Guests', stContact: 'Contact details', stCancel: 'Cancellation policy',
+      lead: 'Please choose the number of guests, date and time',
+      stStore: 'Restaurant', stWhen: 'Guests, Date & Time', stContact: 'Contact details', stCancel: 'Cancellation policy',
       date: 'Date', time: 'Time', people: 'Guests', name: 'Name', phone: 'Phone', email: 'Email', note: 'Requests',
       noteOpt: 'Optional (allergies, children, etc.)', req: 'Required',
       phNamePh: 'e.g. John Smith', phPhone: 'e.g. +1 555 123 4567', phEmail: 'e.g. name@example.com',
@@ -423,8 +423,8 @@
       drinkAdd: 'Tap to add', drinkAdded: 'Added', withDrink: (m) => ' + all-you-can-drink (' + m + ' min)',
     },
     'zh-Hans': {
-      lead: '请选择到店日期、时间和人数',
-      stStore: '店铺', stWhen: '日期・时间・人数', stContact: '联系方式', stCancel: '关于取消',
+      lead: '请选择人数、到店日期和时间',
+      stStore: '店铺', stWhen: '人数・日期・时间', stContact: '联系方式', stCancel: '关于取消',
       date: '日期', time: '时间', people: '人数', name: '姓名', phone: '电话号码', email: '电子邮箱', note: '备注',
       noteOpt: '选填（过敏、带儿童等）', req: '必填',
       phNamePh: '例：王小明', phPhone: '例：+86 138 0000 0000', phEmail: '例：name@example.com',
@@ -459,8 +459,8 @@
       drinkAdd: '点击添加', drinkAdded: '已添加', withDrink: (m) => '＋畅饮' + m + '分钟',
     },
     'zh-Hant': {
-      lead: '請選擇到店日期、時間和人數',
-      stStore: '店鋪', stWhen: '日期・時間・人數', stContact: '聯絡方式', stCancel: '關於取消',
+      lead: '請選擇人數、到店日期和時間',
+      stStore: '店鋪', stWhen: '人數・日期・時間', stContact: '聯絡方式', stCancel: '關於取消',
       date: '日期', time: '時間', people: '人數', name: '姓名', phone: '電話號碼', email: '電子郵件', note: '備註',
       noteOpt: '選填（過敏、帶兒童等）', req: '必填',
       phNamePh: '例：王小明', phPhone: '例：+886 912 345 678', phEmail: '例：name@example.com',
@@ -988,9 +988,9 @@
     const v = values()
     const out = []
     if (!v.store) out.push([t('missStore'), $('storeCard')])
+    if (!v.people) out.push([t('people'), $('adults')])
     if (!v.date) out.push([t('date'), $('cal')])
     if (!v.time) out.push([t('time'), $('slots')])
-    if (!v.people) out.push([t('people'), $('adults')])
     if (seatChoice() && v.tables !== 1 && v.tables !== 2) out.push([t('seating'), $('seatBox')])
     if (storeCourses().length && !(v.plan === 'seat' || (v.plan === 'course' && !!v.course))) out.push([t('kPlan'), document.querySelector('[data-plan]') ? document.querySelector('[data-plan]').parentNode : $('form')])
     if (!$('name').value.trim()) out.push([t('name'), $('name')])

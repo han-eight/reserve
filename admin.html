@@ -518,6 +518,13 @@
     const size = (days[e.date] || {}).tableSize
     return e.tables || (TABLE_STORES[store] && size ? Math.ceil((e.people || 2) / size) : 0)
   }
+  // 予定の名前から、お名前・人数・テーブル数・電話番号をのぞいた残り（メモ、コース、言語など）。上に出しているものと重ならないようにする
+  function extraOf(e) {
+    const name = nameOf(e).replace(/様$/, '')
+    let t = e.title.replace(/^(【(ネット予約|キャンセル)】)+/, '')
+    if (name && t.indexOf(name) === 0) t = t.slice(name.length).replace(/^\s*(さま|様)/, '')
+    return t.replace(/[0-9０-９]+\s*(名|人)(様)?/, ' ').replace(/[0-9０-９]+\s*(テーブル|卓)/, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/[\s　]+/g, ' ').trim()
+  }
   function rsvHtml(e) {
     const tags = (e.net ? '<span class="tag net">ネット</span>' : '<span class="tag tel">電話など</span>') +
       (e.net && !e.ack && !e.cancelled ? '<span class="tag new">新着</span>' : '') +
@@ -525,7 +532,7 @@
     const detail = [
       '<b class="pt">' + [e.people ? e.people + '名' : '人数?', tablesOf(e) ? tablesOf(e) + 'テーブル' : ''].filter(Boolean).join('・') + '</b>',
       e.phone ? '☎ <a href="tel:' + esc(e.phone.replace(/[^\d+]/g, '')) + '">' + esc(e.phone) + '</a>' : '',
-      esc(e.title.replace(/^【(ネット予約|キャンセル)】/, '').replace(/^【(ネット予約|キャンセル)】/, '')),
+      esc(extraOf(e)),
     ].filter(Boolean).join('　')
     return '<div class="rsv' + (e.cancelled ? ' cancelled' : '') + '"><div class="time">' + esc(e.time) + '</div>' +
       '<div class="name">' + esc(nameOf(e)) + tags + (e.cancelled ? '<span class="tag tel">キャンセル</span>' : '') + '</div>' +

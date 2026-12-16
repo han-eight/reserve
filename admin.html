@@ -329,12 +329,14 @@
   const $ = (id) => document.getElementById(id)
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-  // 合言葉：URLの #k=… で受け取って、このタブレットに覚えさせる（URLからは消す）
+  // 合言葉：URLの #k=… で受け取って、この端末に覚えさせる。
+  // URLからは消さない。消すと「ホーム画面に追加」したアイコンに合言葉が入らず、開けなくなるため
+  // （ホーム画面のアイコンは、Safariとは別の入れ物で動くので、覚えた合言葉を引き継げない）。
   const params = new URLSearchParams(location.search)
   const store = params.get('store') || '帆立家'
   const hash = new URLSearchParams(location.hash.slice(1))
   const keyName = 'reserveAdminKey'
-  if (hash.get('k')) { localStorage.setItem(keyName, hash.get('k')); history.replaceState(null, '', location.pathname + location.search) }
+  if (hash.get('k')) localStorage.setItem(keyName, hash.get('k'))
   const key = localStorage.getItem(keyName) || ''
   $('storeName').textContent = (LABEL[store] || store) + '　予約管理'
   document.title = (LABEL[store] || store) + ' 予約管理'

@@ -84,13 +84,15 @@
   /* 予約の一覧 */
   .group { margin-bottom: 18px; }
   .group h3 { font-size: 18px; margin: 0 0 6px; color: var(--sub); font-weight: 700; }
-  .rsv { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 14px; align-items: center; }
+  .rsv { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: grid; grid-template-columns: auto 64px 1fr; gap: 4px 14px; align-items: center; }
   .rsv.cancelled { opacity: .5; }
   .rsv.cancelled .name { text-decoration: line-through; }
   .rsv .time { font-size: 18px; font-weight: 700; }
   .rsv .name { font-size: 19px; font-weight: 700; }
-  .rsv .detail { grid-column: 2 / 3; color: var(--sub); font-size: 15px; }
-  .rsv .acts { grid-row: 1 / 3; grid-column: 3; display: flex; gap: 8px; }
+  .rsv .time { grid-column: 2; grid-row: 1; } .rsv .name { grid-column: 3; grid-row: 1; }
+  .rsv .detail { grid-column: 3; grid-row: 2; color: var(--sub); font-size: 15px; }
+  .rsv .acts { grid-row: 1 / 3; grid-column: 1; display: flex; gap: 8px; }
+  .rsv .acts:empty { display: none; }
   .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: 2px; }
   .tag.net { background: #e7f1fb; color: #1d4f86; }
   .tag.tel { background: #efeae2; color: var(--sub); }
@@ -128,7 +130,9 @@
   .calgrid button.sel { background: var(--accent); color: #fff; font-weight: 700; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
-  .foot { display: flex; gap: 10px; justify-content: flex-end; }
+  .foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .foot .grow { flex: 1; }
+  .btn.danger { color: var(--accent); border-color: var(--accent); background: #fff; }
 
   /* 週 */
   .cols { display: grid; gap: 10px; align-items: start; }
@@ -205,8 +209,9 @@
     .rsv { grid-template-columns: 50px 1fr; padding: 10px 12px; }
     .rsv .time { font-size: 16px; }
     .rsv .name { font-size: 17px; }
-    .rsv .detail { grid-column: 1 / -1; font-size: 14px; }
-    .rsv .acts { grid-row: 3; grid-column: 1 / -1; justify-content: flex-end; }
+    .rsv .time { grid-column: 1; } .rsv .name { grid-column: 2; }
+    .rsv .detail { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
+    .rsv .acts { grid-row: 3; grid-column: 1 / -1; justify-content: flex-start; }
     /* 週：1日ずつ縦に並べる */
     .cols { grid-template-columns: 1fr !important; gap: 8px; }
     .colhead { font-size: 16px; }
@@ -282,6 +287,8 @@
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
     <div class="err" id="fErr"></div>
     <div class="foot">
+      <button class="btn danger" type="button" id="fDelete" hidden>この予約を取り消す</button>
+      <span class="grow"></span>
       <button class="btn" type="button" id="fCancel">やめる</button>
       <button class="btn primary" type="submit" id="fSave">カレンダーに入れる</button>
     </div>
@@ -549,16 +556,12 @@
     ].filter(Boolean).join('　')
     return '<div class="rsv' + (e.cancelled ? ' cancelled' : '') + '"><div class="time">' + esc(e.time) + '</div>' +
       '<div class="name">' + esc(nameOf(e)) + tags + (e.cancelled ? '<span class="tag tel">キャンセル</span>' : '') + '</div>' +
-      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-edit="' + esc(e.id) + '">編集</button><button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
+      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-edit="' + esc(e.id) + '">編集</button>') + '</div>' +
       '<div class="detail">' + detail + '</div></div>'
   }
   $('list').onclick = (ev) => {
     const ed = ev.target.closest('[data-edit]')
     if (ed) { const e = ((days[date] || {}).events || []).find((x) => x.id === ed.dataset.edit); if (e) openEdit(e); return }
-    const b = ev.target.closest('[data-cancel]'); if (!b) return
-    if (!confirm(b.dataset.name + ' の予約を取り消しますか？\n（カレンダーの予定も消えて、枠が空きます）')) return
-    b.disabled = true
-    call('adminCancel', b.dataset.cancel).then(() => { toast('取り消しました'); return Promise.all([load(), loadNews()]) }).catch((e) => { b.disabled = false; toast(e.message) })
   }
   $('prev').onclick = () => step(-1)
   $('next').onclick = () => step(1)
@@ -642,6 +645,7 @@
     $('fSave').textContent = e ? 'この内容で保存する' : 'カレンダーに入れる'
     const lock = !!e && !e.src
     $('fHint').hidden = !lock
+    $('fDelete').hidden = !e
     ;['fName', 'fPhone', 'fNote'].forEach((id) => { $(id).disabled = lock })
   }
   function openEdit(e) {
@@ -657,6 +661,13 @@
     $('dlg').showModal(); loadFormDay()
   }
   $('fCancel').onclick = () => $('dlg').close()
+  // 取り消しは、編集の画面からだけできる（一覧から押しまちがえないように）
+  $('fDelete').onclick = () => {
+    const e = f.edit; if (!e) return
+    if (!confirm(nameOf(e) + ' の予約を取り消しますか？\n（カレンダーの予定も消えて、枠が空きます）')) return
+    $('fDelete').disabled = true; $('fErr').textContent = ''
+    call('adminCancel', e.id).then(() => { $('dlg').close(); toast('取り消しました'); return Promise.all([load(), loadNews()]) }).catch((err) => { $('fErr').textContent = err.message }).then(() => { $('fDelete').disabled = false })
+  }
   $('form').onsubmit = (ev) => {
     ev.preventDefault()
     const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim() }

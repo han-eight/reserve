@@ -56,6 +56,7 @@
   .slot .t { font-size: 24px; font-weight: 700; }
   .slot .left { font-size: 18px; margin-top: 2px; }
   .slot .left b { font-size: 30px; }
+  .slot .left .of { color: var(--sub); font-size: 18px; margin-left: 2px; }
   .slot .left.full { color: var(--accent); }
   .slot .left.few { color: var(--warn); }
   .slot .sum { color: var(--sub); font-size: 14px; }
@@ -199,6 +200,7 @@
     .slot .t { font-size: 17px; }
     .slot .left { font-size: 12px; white-space: nowrap; }
     .slot .left b { font-size: 22px; }
+    .slot .left .of { font-size: 14px; margin-left: 1px; }
     .slot .sum { font-size: 11px; }
     .rsv { grid-template-columns: 50px 1fr; padding: 10px 12px; }
     .rsv .time { font-size: 16px; }
@@ -490,14 +492,14 @@
     $('closed').textContent = d.note ? 'この日は' + d.note + 'の営業です（ネット予約は受けていません）' : 'この日はネット予約を受けていません'
     $('slots').innerHTML = d.slots.map((s) => {
       if (viewOnly) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left"><b>' + s.groups + '</b> 組</div><div class="sum">' + s.people + '名</div></div>'
-      if (s.limit === 0) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">受付なし</div><div class="sum">' + s.groups + '組・' + s.people + '名</div></div>'
-      if (s.limit == null) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">上限なし</div><div class="sum">' + s.groups + '組・' + s.people + '名</div></div>'
+      if (s.limit === 0) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">受付なし</div><div class="sum">' + s.groups + '組</div></div>'
+      if (s.limit == null) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">上限なし</div><div class="sum">' + s.groups + '組</div></div>'
       const used = s.limit - s.left
       const cls = s.left === 0 ? 'full' : s.left <= 1 ? 'few' : ''
       return '<div class="slot"><div class="t">' + s.time + '</div>' +
-        '<div class="left ' + cls + '">' + (s.left === 0 ? '<b>満席</b>' : '残り <b>' + s.left + '</b> ' + (TABLE_STORES[store] ? '席' : '件')) + '</div>' +
+        '<div class="left ' + cls + '">' + (s.left === 0 ? '<b>満席</b>' : '残り <b>' + s.left + '</b>') + '<span class="of">/' + s.limit + (TABLE_STORES[store] ? '席' : '件') + '</span></div>' +
         dotsHtml(s.limit, used) +
-        '<div class="sum">' + s.groups + '組・' + s.people + '名<span class="lim">（枠 ' + s.limit + '）</span></div>' + pillsHtml(d, s) + '</div>'
+        '<div class="sum">' + s.groups + '組</div>' + pillsHtml(d, s) + '</div>'
     }).join('')
     const groups = {}
     d.events.forEach((e) => { (groups[e.slot] = groups[e.slot] || []).push(e) })
@@ -508,7 +510,7 @@
   function groupSum(list) {
     const live = list.filter((e) => !e.cancelled)
     const t = live.reduce((n, e) => n + tablesOf(e), 0)
-    return '<small>' + live.length + '組・' + live.reduce((n, e) => n + (e.people || 2), 0) + '名' + (t ? '・' + t + '席' : '') + '</small>'
+    return '<small>' + live.length + '組' + (t ? '・' + t + '席' : '') + '</small>'
   }
   // 枠の数だけ丸を並べる。埋まった分は塗りつぶす（枠をこえた分は、色ちがいの丸を足す）
   function dotsHtml(limit, used) {

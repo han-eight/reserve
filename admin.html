@@ -398,7 +398,7 @@
   function miniSlots(d) {
     if (d.closed) return '<span class="ms full">' + esc(d.note || 'ネット受付なし') + '</span>'
     if (viewOnly) return d.slots.map((s) => '<span class="ms cnt' + (s.groups ? '' : ' zero') + '">' + s.time.replace(/:00$/, '時') + ' ' + s.groups + '組</span>').join('')
-    return d.slots.filter((s) => s.limit != null).map((s) => {
+    return d.slots.filter((s) => s.limit != null && (s.limit > 0 || s.groups)).map((s) => {
       const cls = s.left === 0 ? ' full' : s.left <= 1 ? ' few' : ''
       return '<span class="ms' + cls + '">' + s.time.replace(/:00$/, '時') + ' ' + (s.left === 0 ? '満席' : '残' + s.left) + '</span>'
     }).join('')
@@ -437,6 +437,7 @@
     $('closed').textContent = d.note ? 'この日は' + d.note + 'の営業です（ネット予約は受けていません）' : 'この日はネット予約を受けていません'
     $('slots').innerHTML = d.slots.map((s) => {
       if (viewOnly) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left"><b>' + s.groups + '</b> 組</div><div class="sum">' + s.people + '名</div></div>'
+      if (s.limit === 0) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">受付なし</div><div class="sum">' + s.groups + '組・' + s.people + '名</div></div>'
       if (s.limit == null) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">上限なし</div><div class="sum">' + s.groups + '組・' + s.people + '名</div></div>'
       const used = s.limit - s.left
       const cls = s.left === 0 ? 'full' : s.left <= 1 ? 'few' : ''
@@ -512,6 +513,7 @@
       if (!f.day) return v + '<small class="cl">読み込み中…</small>'
       if (f.day.closed) return v + '<small class="cl full">' + esc(f.day.note || 'ネット受付なしの日') + '</small>'
       if (!sl || sl.limit == null) return v
+      if (sl.limit === 0) return v + '<small class="cl full">受付なし</small>'
       if (sl.left === 0) return v + '<small class="cl full">満席</small>'
       if (sl.left < need) return v + '<small class="cl full">残り' + sl.left + unit + '・足りません</small>'
       return v + '<small class="cl' + (sl.left - need <= 0 ? ' few' : '') + '">残り' + sl.left + unit + '</small>'
@@ -545,7 +547,7 @@
     if (fd) {
       const s = fd.slots.find((x) => x.time === form.time)
       const need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)
-      if (s && s.limit != null && s.left < need && !confirm(form.time + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
+      if (s && s.limit != null && s.left < need && !confirm(s.limit === 0 ? 'この日の ' + form.time + ' は予約を受けない時間です。それでも入れますか？' : form.time + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
     }
     $('fSave').disabled = true; $('fErr').textContent = ''
     call('adminAdd', form).then(() => {

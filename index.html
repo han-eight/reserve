@@ -706,7 +706,7 @@
     // はじめの言語えらび：お店の名前を日本語と英語で出しておく
     // お店が決まっているときは「店名（改行）ご予約」
     $('pickName').innerHTML = fixedStore ? esc(fixedStore.label || fixedStore.name) + '<br>ご予約' : 'ご予約'
-    $('pickSub').textContent = 'Reservation'; $('pickSub').hidden = !!fixedStore
+    $('pickSub').textContent = fixedStore && fixedStore.en ? fixedStore.en + ' Reservation' : 'Reservation'; $('pickSub').hidden = !!fixedStore && !fixedStore.en
     if (params.lang) document.body.classList.remove('picking')
   }
   document.querySelectorAll('[data-pick]').forEach((b) => {

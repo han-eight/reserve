@@ -262,7 +262,7 @@
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
     <h2 id="fTitle">電話予約を入れる</h2>
-    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・テーブルを直せます。お名前や電話番号は、カレンダーで直してください。</p>
+    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・テーブルを編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
     <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
     <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
@@ -536,7 +536,7 @@
     ].filter(Boolean).join('　')
     return '<div class="rsv' + (e.cancelled ? ' cancelled' : '') + '"><div class="time">' + esc(e.time) + '</div>' +
       '<div class="name">' + esc(nameOf(e)) + tags + (e.cancelled ? '<span class="tag tel">キャンセル</span>' : '') + '</div>' +
-      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-edit="' + esc(e.id) + '">直す</button><button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
+      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-edit="' + esc(e.id) + '">編集</button><button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
       '<div class="detail">' + detail + '</div></div>'
   }
   $('list').onclick = (ev) => {
@@ -625,8 +625,8 @@
   $('fPeople').onchange = () => { f.tables = 0; renderForm() }
   function formMode(e) {
     f.edit = e || null
-    $('fTitle').textContent = e ? '予約を直す' : '電話予約を入れる'
-    $('fSave').textContent = e ? 'この内容に直す' : 'カレンダーに入れる'
+    $('fTitle').textContent = e ? '予約を編集する' : '電話予約を入れる'
+    $('fSave').textContent = e ? 'この内容で保存する' : 'カレンダーに入れる'
     const lock = !!e && !e.src
     $('fHint').hidden = !lock
     ;['fName', 'fPhone', 'fNote'].forEach((id) => { $(id).disabled = lock })
@@ -662,7 +662,7 @@
     }
     $('fSave').disabled = true; $('fErr').textContent = ''
     ;(f.edit ? call('adminUpdate', f.edit.id, form) : call('adminAdd', form)).then(() => {
-      $('dlg').close(); toast(f.edit ? '予約を直しました' : 'カレンダーに入れました'); date = form.date; return load()
+      $('dlg').close(); toast(f.edit ? '予約を変更しました' : 'カレンダーに入れました'); date = form.date; return load()
     }).catch((e) => { $('fErr').textContent = e.message }).then(() => { $('fSave').disabled = false })
   }
 

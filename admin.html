@@ -401,7 +401,7 @@
   }
   // ───── 表示の切り替え（日・週・月） ─────
   const VIEWS = { day: '日', week: '週', month: '月' }
-  let view = VIEWS[localStorage.getItem('reserveAdminView')] ? localStorage.getItem('reserveAdminView') : 'day'
+  let view = 'day' // 開いたときは、いつも「日」から始める（前に見ていた表示は覚えない）
   let days = {} // 読んだ日の中身（日にち → その日）
   const dow = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay() }
   const md = (ds) => { const [, m, d] = ds.split('-').map(Number); return m + '/' + d + '（' + WD[dow(ds)] + '）' }
@@ -420,7 +420,7 @@
     return [date, 1]
   }
   function setView(v) {
-    view = v; localStorage.setItem('reserveAdminView', v)
+    view = v
     document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)))
     const unit = VIEWS[v]
     $('prev').textContent = '◀ 前の' + unit; $('next').textContent = '次の' + unit + ' ▶'

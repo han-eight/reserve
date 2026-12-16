@@ -900,8 +900,9 @@
     let html = '<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="' + t('prev') + '"></button>'
       + '<div class="cal-title">' + t('calTitle')(y, m) + '</div>'
       + '<button type="button" class="cal-nav next" id="calNext" aria-label="' + t('next') + '"></button></div><div class="cal-grid">'
-    for (let i = 0; i < 7; i++) html += '<div class="cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + t('week')[i] + '</div>'
-    for (let i = 0; i < first.getDay(); i++) html += '<div></div>'
+    // 週は月曜始まり
+    for (const i of [1, 2, 3, 4, 5, 6, 0]) html += '<div class="cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + t('week')[i] + '</div>'
+    for (let i = 0; i < (first.getDay() + 6) % 7; i++) html += '<div></div>'
     for (let d = 1; d <= days; d++) {
       const ds = y + '-' + pad(m) + '-' + pad(d)
       const wd = (first.getDay() + d - 1) % 7

@@ -28,7 +28,7 @@
   main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 80px; }
 
   /* 新着 */
-  .news { background: var(--new-bg); border: 2px solid var(--new); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+  .news { background: var(--new-bg); border: 2px solid var(--new); border-radius: 14px; padding: 14px 16px; margin: 12px 0 4px; }
   .news[hidden] { display: none; }
   .news h2 { margin: 0 0 8px; font-size: 20px; color: var(--new); }
   .news-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid #f1d6bd; }
@@ -38,12 +38,14 @@
   .news-row .meta { color: var(--sub); font-size: 14px; }
 
   /* 日付 */
-  .daybar { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; flex-wrap: wrap; }
-  .daybar .date { font-size: 26px; font-weight: 700; margin: 0 6px; }
-  .daybar .date small { font-size: 15px; color: var(--sub); font-weight: 400; margin-left: 6px; }
+  /* 表示の切りかえと前後のボタンは、下にスクロールしても上に残す（--toph は上の帯の高さ。下の script で測る） */
+  .daybar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: var(--toph, 60px); z-index: 4; background: var(--paper); margin: -16px -20px 0; padding: 12px 20px 10px; box-shadow: 0 6px 8px -8px rgba(20,28,38,.35); }
+  .dateline { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; flex-wrap: wrap; }
+  .dateline .date { font-size: 26px; font-weight: 700; margin: 0 6px; }
+  .dateline .date small { font-size: 15px; color: var(--sub); font-weight: 400; margin-left: 6px; }
   .daybar input[type=date] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-height: 48px; }
   .views { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
-  .views button { border: 0; background: transparent; padding: 0 16px; min-height: 48px; color: var(--ink); }
+  .views button { border: 0; background: transparent; padding: 0 16px; min-height: 40px; color: var(--ink); }
   .views button + button { border-left: 1px solid var(--line); }
   .views button[aria-pressed=true] { background: var(--ink); color: #fff; font-weight: 700; }
   .closed { background: #f3e8e8; color: var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-weight: 700; }
@@ -175,11 +177,14 @@
     .news-row .what { flex: 1 0 100%; font-size: 15px; }
     .news-row .what b { font-size: 16px; }
     .news-row .btn { flex: 1; }
-    .daybar { gap: 8px; }
+    .daybar { gap: 6px 8px; margin: -12px -12px 0; padding: 8px 12px 8px; }
+    .daybar > .btn { min-height: 40px; }
+    .views button { min-height: 34px; }
+    .dateline { margin: 10px 0 12px; }
     .views { flex: 1 0 100%; }
     .views button { flex: 1; padding: 0 6px; }
     #prev, #today, #next { flex: 1; padding: 6px 6px; font-size: 15px; white-space: nowrap; }
-    .daybar .date { flex: 1 0 100%; font-size: 20px; margin: 0; }
+    .dateline .date { flex: 1; font-size: 20px; margin: 0; }
     .daybar input[type=date] { flex: 1 0 100%; min-height: 44px; }
     .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .slot { min-width: 0; }
@@ -237,11 +242,6 @@
 </div>
 
 <main id="app">
-  <section class="news" id="news" hidden>
-    <h2 id="newsTitle">🆕 新着のネット予約</h2>
-    <div id="newsList"></div>
-  </section>
-
   <div class="daybar">
     <div class="views" id="views" role="group" aria-label="表示">
       <button type="button" data-view="day">日</button><button type="button" data-view="week">週</button><button type="button" data-view="month">月</button>
@@ -249,6 +249,13 @@
     <button class="btn" id="prev" type="button">◀ 前の日</button>
     <button class="btn" id="today" type="button">今日</button>
     <button class="btn" id="next" type="button">次の日 ▶</button>
+  </div>
+  <section class="news" id="news" hidden>
+    <h2 id="newsTitle">🆕 新着のネット予約</h2>
+    <div id="newsList"></div>
+  </section>
+
+  <div class="dateline">
     <span class="date" id="dateLabel"></span>
     <button class="btn" type="button" id="datePick">日にちを選ぶ</button>
   </div>
@@ -320,6 +327,9 @@
   const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
   const jstToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
   const addDays = (ds, n) => { const [y, m, d] = ds.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)) }
+  // 上の帯の高さを測って、その下に日・週・月の帯を固定する
+  const setTopH = () => document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px')
+  setTopH(); addEventListener('resize', setTopH)
   const WD = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (ds) => { const [y, m, d] = ds.split('-').map(Number); return m + '月' + d + '日（' + WD[new Date(y, m - 1, d).getDay()] + '）' }
   let date = jstToday()

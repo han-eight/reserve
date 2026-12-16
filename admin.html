@@ -116,6 +116,7 @@
   .chip[aria-pressed=true] small.cl { color: #fff; }
   .tablesAuto { font-size: 18px; font-weight: 700; padding: 6px 2px; }
   .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .field label small { font-size: 12px; margin-left: 2px; }
   .fhint { font-size: 14px; color: var(--sub); background: #f3efe6; border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
   .field input:disabled { background: #f1ede6; color: var(--sub); }
   .datebtn { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; text-align: left; color: var(--ink); cursor: pointer; }
@@ -236,6 +237,7 @@
     .cell .sc .s4 { background: #fde6cf; color: #8a4300; }
     .cell .sc .s5 { background: #fbdcd3; color: #8a2f1c; }
     .row2 { grid-template-columns: 1fr; gap: 0; }
+    .row2.keep { grid-template-columns: 1fr 1fr; gap: 10px; }
     .form { padding: 16px; }
     .chip { min-width: 56px; padding: 8px 10px; }
   }
@@ -283,11 +285,15 @@
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
     <h2 id="fTitle">電話予約を入れる</h2>
-    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・席を編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
+    <p class="fhint" id="fHint" hidden>この予約は、人数・日にち・時間・席を編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
+    <div class="row2 keep">
+      <div class="field"><label for="fAdults">大人</label><select id="fAdults"></select></div>
+      <div class="field"><label for="fKids">お子さま<small id="fKidsAge"></small></label><select id="fKids"></select></div>
+    </div>
+    <input type="hidden" id="fPeople">
     <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
     <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
-    <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
     <div class="field" id="fTablesBox"><label>席（人数から決まります）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
@@ -552,14 +558,14 @@
     const name = nameOf(e).replace(/様$/, '')
     let t = e.title.replace(/^(【(ネット予約|キャンセル)】)+/, '')
     if (name && t.indexOf(name) === 0) t = t.slice(name.length).replace(/^\s*(さま|様)/, '')
-    return t.replace(/[0-9０-９]+\s*(名|人)(様)?/, ' ').replace(/[0-9０-９]+\s*(テーブル|卓|席)/, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/[\s　]+/g, ' ').trim()
+    return t.replace(/[0-9０-９]+\s*(名|人)(様)?/, ' ').replace(/[（(]子\s*[0-9０-９]+[）)]/, ' ').replace(/[0-9０-９]+\s*(テーブル|卓|席)/, ' ').replace(/\+?\d[\d-]{8,}\d/g, ' ').replace(/[\s　]+/g, ' ').trim()
   }
   function rsvHtml(e) {
     const tags = (e.net ? '<span class="tag net">ネット</span>' : '<span class="tag tel">電話など</span>') +
       (e.net && !e.ack && !e.cancelled ? '<span class="tag new">新着</span>' : '') +
       (!e.people && !e.cancelled ? '<span class="tag warn">人数が読めません（2名で数えています）</span>' : '')
     const detail = [
-      '<b class="pt">' + [e.people ? e.people + '名' : '人数?', tablesOf(e) ? tablesOf(e) + '席' : ''].filter(Boolean).join('・') + '</b>',
+      '<b class="pt">' + [e.people ? e.people + '名' + (e.kids ? '（子' + e.kids + '）' : '') : '人数?', tablesOf(e) ? tablesOf(e) + '席' : ''].filter(Boolean).join('・') + '</b>',
       e.phone ? '☎ <a href="tel:' + esc(e.phone.replace(/[^\d+]/g, '')) + '">' + esc(e.phone) + '</a>' : '',
       esc(extraOf(e)),
     ].filter(Boolean).join('　')
@@ -599,8 +605,15 @@
 
   // ───── 電話予約の入力 ─────
   const f = { time: '', tables: 0, day: null }
-  $('fPeople').insertAdjacentHTML('beforeend', '<option value="">人数を選んでください</option>')
-  for (let n = 1; n <= 30; n++) $('fPeople').insertAdjacentHTML('beforeend', '<option value="' + n + '">' + n + '名</option>')
+  // 人数は「大人」と「お子さま」に分けて入れる（合計は fPeople に入れて、席の計算に使う）
+  const KIDS_AGE = { 帆立家: '未就学児', 南大門: '小学3年生以下', 柿源: '小学生以下' }
+  $('fKidsAge').textContent = '（' + (KIDS_AGE[store] || '小学生以下') + '）'
+  $('fAdults').insertAdjacentHTML('beforeend', '<option value="">選んでください</option>')
+  for (let n = 1; n <= 30; n++) $('fAdults').insertAdjacentHTML('beforeend', '<option value="' + n + '">' + n + '名</option>')
+  for (let n = 0; n <= 10; n++) $('fKids').insertAdjacentHTML('beforeend', '<option value="' + n + '">' + n + '名</option>')
+  const setParty = (people, kids) => { kids = Math.min(Number(kids) || 0, 10); $('fKids').value = String(kids); $('fAdults').value = people ? String(Math.max(1, people - kids)) : ''; syncPeople() }
+  function syncPeople() { const a = Number($('fAdults').value); $('fPeople').value = a ? String(a + Number($('fKids').value)) : '' }
+  $('fAdults').onchange = $('fKids').onchange = () => { syncPeople(); f.tables = 0; renderForm() }
   function chips(box, values, current, label) {
     $(box).innerHTML = values.map((v) => '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + (String(v) === String(current)) + '">' + label(v) + '</button>').join('')
   }
@@ -647,7 +660,6 @@
     call('adminRange', want, 1).then((list) => { if ($('fDate').value === want) { f.day = list[0]; renderForm() } }).catch((e) => { $('fErr').textContent = e.message })
   }
   $('fDateBtn').onclick = () => openCal($('fDate').value, (d) => { $('fDate').value = d; loadFormDay() })
-  $('fPeople').onchange = () => { f.tables = 0; renderForm() }
   function formMode(e) {
     f.edit = e || null
     $('fTitle').textContent = e ? '予約を編集する' : '電話予約を入れる'
@@ -660,13 +672,13 @@
   function openEdit(e) {
     formMode(e)
     f.time = (SLOTS[store] || []).indexOf(e.time) >= 0 ? e.time : e.slot; f.tables = e.tables || 0
-    $('fDate').value = e.date; $('fPeople').value = e.people ? String(e.people) : ''; $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; $('fNote').value = e.note || ''; $('fErr').textContent = ''
+    $('fDate').value = e.date; setParty(e.people, e.kids); $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; $('fNote').value = e.note || ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
   $('addBtn').onclick = () => {
     formMode(null)
     f.time = ''; f.tables = 0
-    $('fDate').value = date; $('fPeople').value = ''; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
+    $('fDate').value = date; setParty(0, 0); $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
   $('fCancel').onclick = () => $('dlg').close()
@@ -679,7 +691,7 @@
   }
   $('form').onsubmit = (ev) => {
     ev.preventDefault()
-    const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim() }
+    const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), kids: Number($('fKids').value) || 0, tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim() }
     if (!form.date) { $('fErr').textContent = '日にちを選んでください'; return }
     if (!form.people) { $('fErr').textContent = '人数を選んでください'; return }
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }

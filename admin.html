@@ -109,6 +109,8 @@
   .chip[aria-pressed=true] small.cl { color: #fff; }
   .tablesAuto { font-size: 18px; font-weight: 700; padding: 6px 2px; }
   .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .fhint { font-size: 14px; color: var(--sub); background: #f3efe6; border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
+  .field input:disabled { background: #f1ede6; color: var(--sub); }
   .datebtn { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; text-align: left; color: var(--ink); cursor: pointer; }
   #cal { width: min(400px, 94vw); }
   .calbox { padding: 16px; display: grid; gap: 12px; }
@@ -257,7 +259,8 @@
 
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
-    <h2>電話予約を入れる</h2>
+    <h2 id="fTitle">電話予約を入れる</h2>
+    <p class="fhint" id="fHint" hidden>この予約は、日にち・時間・人数・テーブルを直せます。お名前や電話番号は、カレンダーで直してください。</p>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
     <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
     <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
@@ -514,10 +517,12 @@
     ].filter(Boolean).join('　')
     return '<div class="rsv' + (e.cancelled ? ' cancelled' : '') + '"><div class="time">' + esc(e.time) + '</div>' +
       '<div class="name">' + esc(nameOf(e)) + tags + (e.cancelled ? '<span class="tag tel">キャンセル</span>' : '') + '</div>' +
-      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
+      '<div class="acts">' + (e.cancelled || viewOnly ? '' : '<button class="btn small" data-edit="' + esc(e.id) + '">直す</button><button class="btn small" data-cancel="' + esc(e.id) + '" data-name="' + esc(nameOf(e)) + '">取り消す</button>') + '</div>' +
       '<div class="detail">' + detail + '</div></div>'
   }
   $('list').onclick = (ev) => {
+    const ed = ev.target.closest('[data-edit]')
+    if (ed) { const e = ((days[date] || {}).events || []).find((x) => x.id === ed.dataset.edit); if (e) openEdit(e); return }
     const b = ev.target.closest('[data-cancel]'); if (!b) return
     if (!confirm(b.dataset.name + ' の予約を取り消しますか？\n（カレンダーの予定も消えて、枠が空きます）')) return
     b.disabled = true
@@ -599,7 +604,22 @@
   }
   $('fDateBtn').onclick = () => openCal($('fDate').value, (d) => { $('fDate').value = d; loadFormDay() })
   $('fPeople').onchange = () => { f.tables = 0; renderForm() }
+  function formMode(e) {
+    f.edit = e || null
+    $('fTitle').textContent = e ? '予約を直す' : '電話予約を入れる'
+    $('fSave').textContent = e ? 'この内容に直す' : 'カレンダーに入れる'
+    const lock = !!e && !e.src
+    $('fHint').hidden = !lock
+    ;['fName', 'fPhone', 'fNote'].forEach((id) => { $(id).disabled = lock })
+  }
+  function openEdit(e) {
+    formMode(e)
+    f.time = (SLOTS[store] || []).indexOf(e.time) >= 0 ? e.time : e.slot; f.tables = e.tables || 0
+    $('fDate').value = e.date; $('fPeople').value = e.people ? String(e.people) : ''; $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; $('fNote').value = e.note || ''; $('fErr').textContent = ''
+    $('dlg').showModal(); loadFormDay()
+  }
   $('addBtn').onclick = () => {
+    formMode(null)
     f.time = ''; f.tables = 0
     $('fDate').value = date; $('fPeople').value = ''; $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
@@ -611,17 +631,19 @@
     if (!form.date) { $('fErr').textContent = '日にちを選んでください'; return }
     if (!form.people) { $('fErr').textContent = '人数を選んでください'; return }
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }
-    if (!form.name) { $('fErr').textContent = 'お名前を入れてください'; return }
+    if (!form.name && !(f.edit && !f.edit.src)) { $('fErr').textContent = 'お名前を入れてください'; return }
     // 空きが足りないときは、念のため確かめる（お店の判断で入れることもあるので、止めはしない）
     const fd = f.day && f.day.date === form.date ? f.day : days[form.date]
     if (fd) {
       const s = fd.slots.find((x) => x.time === form.time)
-      const need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)
+      let need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)
+      // 直すとき：同じ日・同じ枠のままなら、今使っている分は引いて考える
+      if (f.edit && f.edit.date === form.date && f.edit.slot === form.time) need -= f.edit.tables || (fd.tableSize ? Math.ceil((f.edit.people || 2) / fd.tableSize) : 1)
       if (s && s.limit != null && s.left < need && !confirm(s.limit === 0 ? 'この日の ' + form.time + ' は予約を受けない時間です。それでも入れますか？' : form.time + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
     }
     $('fSave').disabled = true; $('fErr').textContent = ''
-    call('adminAdd', form).then(() => {
-      $('dlg').close(); toast('カレンダーに入れました'); date = form.date; return load()
+    ;(f.edit ? call('adminUpdate', f.edit.id, form) : call('adminAdd', form)).then(() => {
+      $('dlg').close(); toast(f.edit ? '予約を直しました' : 'カレンダーに入れました'); date = form.date; return load()
     }).catch((e) => { $('fErr').textContent = e.message }).then(() => { $('fSave').disabled = false })
   }
 

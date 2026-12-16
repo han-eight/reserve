@@ -95,6 +95,16 @@
   .chip[aria-pressed=true] small.cl { color: #fff; }
   .tablesAuto { font-size: 18px; font-weight: 700; padding: 6px 2px; }
   .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .datebtn { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; text-align: left; color: var(--ink); cursor: pointer; }
+  #cal { width: min(400px, 94vw); }
+  .calbox { padding: 16px; display: grid; gap: 12px; }
+  .calhead { display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .calgrid .cw { font-size: 13px; color: var(--sub); font-weight: 700; padding: 4px 0; }
+  .calgrid button { font: inherit; font-size: 17px; border: 1px solid transparent; background: none; border-radius: 10px; min-height: 46px; cursor: pointer; color: var(--ink); }
+  .calgrid .sat { color: #1d4f86; } .calgrid .sun { color: var(--accent); }
+  .calgrid button.now { border-color: var(--line); font-weight: 700; }
+  .calgrid button.sel { background: var(--accent); color: #fff; font-weight: 700; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .err { color: var(--accent); min-height: 1.4em; font-size: 15px; }
   .foot { display: flex; gap: 10px; justify-content: flex-end; }
@@ -215,7 +225,7 @@
     <button class="btn" id="today" type="button">今日</button>
     <button class="btn" id="next" type="button">次の日 ▶</button>
     <span class="date" id="dateLabel"></span>
-    <input type="date" id="datePick" aria-label="日にちを選ぶ">
+    <button class="btn" type="button" id="datePick">日にちを選ぶ</button>
   </div>
   <div class="closed" id="closed" hidden>この日はネット予約を受けていません（お休み、またはランチのみの日など）</div>
   <div class="slots" id="slots"></div>
@@ -227,13 +237,11 @@
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
     <h2>電話予約を入れる</h2>
-    <div class="row2">
-      <div class="field"><label for="fDate">日にち</label><input type="date" id="fDate" required></div>
-      <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
-    </div>
-    <div class="field" id="fTablesBox"><label>テーブル（人数から決まります）</label><div class="chips" id="fTables"></div></div>
-    <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
     <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
+    <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
+    <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
+    <div class="field"><label for="fPeople">人数</label><select id="fPeople"></select></div>
+    <div class="field" id="fTablesBox"><label>テーブル（人数から決まります）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
     <div class="err" id="fErr"></div>
@@ -242,6 +250,14 @@
       <button class="btn primary" type="submit" id="fSave">カレンダーに入れる</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="cal">
+  <div class="calbox">
+    <div class="calhead"><button class="btn" type="button" id="calPrev" aria-label="前の月">◀</button><b id="calTitle"></b><button class="btn" type="button" id="calNext" aria-label="次の月">▶</button></div>
+    <div class="calgrid" id="calGrid"></div>
+    <button class="btn" type="button" id="calClose">閉じる</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast"></div>
@@ -352,12 +368,13 @@
   let days = {} // 読んだ日の中身（日にち → その日）
   const dow = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay() }
   const md = (ds) => { const [, m, d] = ds.split('-').map(Number); return m + '/' + d + '（' + WD[dow(ds)] + '）' }
+  const mon = (ds) => (dow(ds) + 6) % 7 // 月曜を0として数えた曜日（週は月曜始まり）
   const wdClass = (ds) => (dow(ds) === 6 ? ' sat' : dow(ds) === 0 ? ' sun' : '')
   function range() {
-    if (view === 'week') return [addDays(date, -dow(date)), 7]
+    if (view === 'week') return [addDays(date, -mon(date)), 7]
     if (view === 'month') {
       const first = date.slice(0, 8) + '01'
-      const start = addDays(first, -dow(first))
+      const start = addDays(first, -mon(first))
       const [y, m] = date.split('-').map(Number)
       const last = ymd(new Date(y, m, 0))
       const n = Math.ceil((Math.round((new Date(last) - new Date(start)) / 864e5) + 1) / 7) * 7
@@ -385,7 +402,6 @@
     if (view === 'day') $('dateLabel').innerHTML = fmt(date) + (date === today ? '<small>今日</small>' : '')
     else if (view === 'month') $('dateLabel').textContent = date.slice(0, 4) + '年' + Number(date.slice(5, 7)) + '月'
     else $('dateLabel').textContent = md(from) + ' 〜 ' + md(addDays(from, n - 1))
-    $('datePick').value = date
     return call('adminRange', from, n).then((list) => {
       const [f2, n2] = range(); if (want !== view + f2 + n2) return
       days = {}; list.forEach((d) => { days[d.date] = d })
@@ -414,7 +430,7 @@
   }
   function renderMonth(list) {
     const today = jstToday(); const ym = date.slice(0, 7)
-    const head = WD.map((w, i) => '<div class="mhead' + (i === 6 ? ' sat' : i === 0 ? ' sun' : '') + '">' + w + '</div>').join('')
+    const head = [1, 2, 3, 4, 5, 6, 0].map((i) => '<div class="mhead' + (i === 6 ? ' sat' : i === 0 ? ' sun' : '') + '">' + WD[i] + '</div>').join('')
     // 週の行はどれも同じ高さ（一番予約の多い週に合わせる。最低でも決まった高さ）
     $('multi').innerHTML = '<div class="month" style="grid-template-rows:auto repeat(' + (list.length / 7) + ',minmax(var(--rowh),1fr))">' + head + list.map((d) => {
       const live = d.events.filter((e) => !e.cancelled)
@@ -475,7 +491,27 @@
   $('prev').onclick = () => step(-1)
   $('next').onclick = () => step(1)
   $('today').onclick = () => { date = jstToday(); load() }
-  $('datePick').onchange = () => { if ($('datePick').value) { date = $('datePick').value; load() } }
+  $('datePick').onclick = () => openCal(date, (d) => { date = d; load() })
+  // 日にちを選ぶ小さなカレンダー（月曜始まり）。日にちを押すと、すぐ閉じる
+  let calYm = '', calSel = '', calCb = null
+  function openCal(sel, cb) { calSel = sel || jstToday(); calYm = calSel.slice(0, 7); calCb = cb; renderCal(); $('cal').showModal() }
+  function renderCal() {
+    const [y, m] = calYm.split('-').map(Number); const first = calYm + '-01'; const today = jstToday()
+    const last = new Date(y, m, 0).getDate()
+    $('calTitle').textContent = y + '年' + m + '月'
+    let h = [1, 2, 3, 4, 5, 6, 0].map((i) => '<span class="cw' + (i === 6 ? ' sat' : i === 0 ? ' sun' : '') + '">' + WD[i] + '</span>').join('')
+    for (let i = 0; i < mon(first); i++) h += '<span></span>'
+    for (let d = 1; d <= last; d++) {
+      const ds = calYm + '-' + String(d).padStart(2, '0')
+      h += '<button type="button" data-d="' + ds + '" class="' + (ds === calSel ? 'sel' : '') + (ds === today ? ' now' : '') + wdClass(ds) + '">' + d + '</button>'
+    }
+    $('calGrid').innerHTML = h
+  }
+  const calMove = (n) => { const [y, m] = calYm.split('-').map(Number); calYm = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7); renderCal() }
+  $('calPrev').onclick = () => calMove(-1); $('calNext').onclick = () => calMove(1)
+  $('calClose').onclick = () => $('cal').close()
+  $('cal').onclick = (ev) => { if (ev.target === $('cal')) $('cal').close() }
+  $('calGrid').onclick = (ev) => { const b = ev.target.closest('[data-d]'); if (b) { $('cal').close(); if (calCb) calCb(b.dataset.d) } }
 
   // ───── 電話予約の入力 ─────
   const f = { time: '', tables: 0, day: null }
@@ -492,14 +528,13 @@
     return SNUG[store] && people > size && people % size === 1 ? [n - 1, n] : [n]
   }
   function renderForm() {
-    // 人数を選ぶまでは、テーブルと時間は出さない（どちらも人数で変わる）
+    // 人数を選ぶまでは、テーブルは出さない（人数で決まる）。時間は先に選べる（人数を選ぶと、入るかどうかも出る）
     const chosen = !!$('fPeople').value
+    $('fDateBtn').textContent = $('fDate').value ? fmt($('fDate').value) : '日にちを選ぶ'
     $('fTablesBox').hidden = !chosen || !TABLE_STORES[store]
-    $('fTimesBox').hidden = !chosen
-    if (!chosen) return
     // テーブルの数は人数で決まる（4名テーブルなら 1〜4名=1、5〜8名=2…）。少し狭めで入れられるお店の5名だけ、1か2を選ぶ
     let need = 1
-    if (TABLE_STORES[store]) {
+    if (chosen && TABLE_STORES[store]) {
       const opts = tableOptions()
       if (opts.indexOf(f.tables) < 0) f.tables = opts[opts.length - 1]
       if (opts.length > 1) chips('fTables', opts, f.tables, (v) => v + 'テーブル' + (v < opts[opts.length - 1] ? '（少し狭め）' : ''))
@@ -527,7 +562,7 @@
     if (!want) return
     call('adminRange', want, 1).then((list) => { if ($('fDate').value === want) { f.day = list[0]; renderForm() } }).catch((e) => { $('fErr').textContent = e.message })
   }
-  $('fDate').onchange = loadFormDay
+  $('fDateBtn').onclick = () => openCal($('fDate').value, (d) => { $('fDate').value = d; loadFormDay() })
   $('fPeople').onchange = () => { f.tables = 0; renderForm() }
   $('addBtn').onclick = () => {
     f.time = ''; f.tables = 0

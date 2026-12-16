@@ -256,7 +256,7 @@
       <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
       <div class="field-error" id="peopleErr"></div>
-      <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。</p>
+      <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<br><b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。</p>
       <div id="seatBox" hidden>
         <label><span data-t="seating">お席</span><span class="req" data-t="req">必須</span></label>
         <div class="plans">
@@ -371,7 +371,7 @@
       seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてのお席', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
-      walkIn: 'ネットのご予約が満席の時間でも、<b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。',
+      walkIn: 'ネットのご予約が満席の時間でも、<br><b>直接ご来店いただければご入店いただけます。</b><br>混み合っている場合は、お待ちいただくことがございます。',
       sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',
       noSeat: (t, n) => t + ' は ' + n + '名さまのお席がご用意できません。別の時間をお選びください。',
       badName: 'お名前はカタカナでご入力ください（例：ホタテ タロウ）', missHead: 'まだ入力されていない項目があります', missAgree: 'キャンセルについての確認（チェック）', missStore: '店舗', badPhone: '電話番号をご確認ください（例：090-1234-5678）', badEmail: 'メールアドレスをご確認ください',

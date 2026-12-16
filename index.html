@@ -98,6 +98,10 @@
   .need { outline: 2px solid #c8553d; outline-offset: 3px; border-radius: 6px; }
   .btn.ghost { background: transparent; color: var(--on-bg); border: 1px solid var(--on-bg-line); font-weight: 500; margin-top: 10px; }
   .error { color: #f3a48f; font-size: 14px; margin: 10px 0 0; min-height: 1em; text-align: center; }
+  .telrow { display: flex; gap: 8px; }
+  .telrow select { flex: none; width: 118px; padding-left: 10px; padding-right: 22px; text-overflow: ellipsis; }
+  .telrow input { flex: 1; min-width: 0; }
+  .check.small { font-weight: 400; font-size: 14px; margin-top: 10px; gap: 10px; }
   .field-error { color: var(--accent); font-size: 12px; margin-top: 4px; }
 
   dl { margin: 0; }
@@ -297,7 +301,11 @@
       <input id="name" autocomplete="name" placeholder="例）ホタテ タロウ" maxlength="50">
       <div class="field-error" id="nameErr"></div>
       <label for="phone"><span data-t="phone">電話番号</span><span class="req" data-t="req">必須</span></label>
-      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例）090-1234-5678">
+      <div class="telrow">
+        <select id="dial" aria-label="Country code" hidden></select>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例）090-1234-5678">
+      </div>
+      <label class="check small"><input type="checkbox" id="abroad"><span data-t="abroad">日本国外のお客様（海外の電話番号）</span></label>
       <div class="field-error" id="phoneErr"></div>
       <label for="note"><span data-t="note">ご要望</span><span class="opt" data-t="noteOpt">任意（アレルギー・お子さま連れ など）</span></label>
       <textarea id="note" maxlength="300"></textarea>
@@ -356,7 +364,7 @@
       stStore: '店舗', stWhen: '人数・日にち・時間', stContact: 'ご連絡先', stCancel: 'キャンセルについて',
       date: '日にち', time: '時間', people: '人数', name: 'お名前（カタカナ）', phone: '電話番号', email: 'メールアドレス', note: 'ご要望',
       noteOpt: '任意（アレルギー・お子さま連れ など）', req: '必須',
-      phNamePh: '例）ホタテ タロウ', phPhone: '例）090-1234-5678', phEmail: '例）taro@example.com',
+      phNamePh: '例）ホタテ タロウ', phPhone: '例）090-1234-5678', phAbroad: '例）1012345678', abroad: '日本国外のお客様（海外の電話番号）', dialPick: '国・地域', dialOther: 'その他', badDial: '国・地域の番号をお選びください', badAbroad: '電話番号をご確認ください（国の番号のあとの番号を、数字でご入力ください）', phEmail: '例）taro@example.com',
       agree: '上記を確認しました', toConfirm: '確認画面へ', confirmTitle: 'ご予約内容の確認',
       submit: 'この内容で予約する', sending: '送信しています…', back: '戻って修正する',
       doneTitle: 'ご予約を承りました', doneThanks: 'ご来店を心よりお待ちしております',
@@ -392,7 +400,7 @@
       stStore: 'Restaurant', stWhen: 'Guests, Date & Time', stContact: 'Contact details', stCancel: 'Cancellation policy',
       date: 'Date', time: 'Time', people: 'Guests', name: 'Name', phone: 'Phone', email: 'Email', note: 'Requests',
       noteOpt: 'Optional (allergies, children, etc.)', req: 'Required',
-      phNamePh: 'e.g. John Smith', phPhone: 'e.g. +1 555 123 4567', phEmail: 'e.g. name@example.com',
+      phNamePh: 'e.g. John Smith', phPhone: 'e.g. 090-1234-5678', phAbroad: 'e.g. 5551234567', abroad: 'My phone number is from outside Japan', dialPick: 'Country', dialOther: 'Other', badDial: 'Please choose your country code', badAbroad: 'Please check the phone number (digits only, after the country code)', phEmail: 'e.g. name@example.com',
       agree: 'I have read and agree to the above', toConfirm: 'Review reservation', confirmTitle: 'Please review your reservation',
       submit: 'Confirm reservation', sending: 'Sending…', back: 'Go back and edit',
       doneTitle: 'Your reservation is confirmed', doneThanks: 'We look forward to welcoming you',
@@ -428,7 +436,7 @@
       stStore: '店铺', stWhen: '人数・日期・时间', stContact: '联系方式', stCancel: '关于取消',
       date: '日期', time: '时间', people: '人数', name: '姓名', phone: '电话号码', email: '电子邮箱', note: '备注',
       noteOpt: '选填（过敏、带儿童等）', req: '必填',
-      phNamePh: '例：王小明', phPhone: '例：+86 138 0000 0000', phEmail: '例：name@example.com',
+      phNamePh: '例：王小明', phPhone: '例：090-1234-5678', phAbroad: '例：13800000000', abroad: '日本以外的电话号码', dialPick: '国家/地区', dialOther: '其他', badDial: '请选择国家/地区代码', badAbroad: '请确认电话号码（请在国家代码之后输入数字）', phEmail: '例：name@example.com',
       agree: '我已确认上述内容', toConfirm: '确认预约内容', confirmTitle: '请确认预约内容',
       submit: '确认预约', sending: '正在提交…', back: '返回修改',
       doneTitle: '预约成功', doneThanks: '期待您的光临',
@@ -464,7 +472,7 @@
       stStore: '店鋪', stWhen: '人數・日期・時間', stContact: '聯絡方式', stCancel: '關於取消',
       date: '日期', time: '時間', people: '人數', name: '姓名', phone: '電話號碼', email: '電子郵件', note: '備註',
       noteOpt: '選填（過敏、帶兒童等）', req: '必填',
-      phNamePh: '例：王小明', phPhone: '例：+886 912 345 678', phEmail: '例：name@example.com',
+      phNamePh: '例：王小明', phPhone: '例：090-1234-5678', phAbroad: '例：912345678', abroad: '日本以外的電話號碼', dialPick: '國家/地區', dialOther: '其他', badDial: '請選擇國家/地區代碼', badAbroad: '請確認電話號碼（請在國碼之後輸入數字）', phEmail: '例：name@example.com',
       agree: '我已確認上述內容', toConfirm: '確認預約內容', confirmTitle: '請確認預約內容',
       submit: '確認預約', sending: '正在送出…', back: '返回修改',
       doneTitle: '預約成功', doneThanks: '期待您的光臨',
@@ -578,6 +586,51 @@
   // 日本の番号（0から）か、海外の番号（+国番号から）
   // 電話番号：日本の番号のほか、海外の番号（+81…、0081…、国番号つきの数字だけ）も受ける
   const phoneOk = (v) => { const p = v.trim().normalize('NFKC').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return /^0\d{9,10}$/.test(p) || /^\+\d{8,15}$/.test(p) || /^00\d{8,15}$/.test(p) || (state.lang !== 'ja' && /^\d{8,15}$/.test(p)) }
+  // ───── 海外の電話番号：国の番号を選んで、そのあとの番号を入れる ─────
+  // よく来られる国・地域を先に並べる（[国の記号, 国の番号]）。名前は選んだ言語で出す
+  const DIALS = [['TW', '886'], ['HK', '852'], ['CN', '86'], ['KR', '82'], ['US', '1'], ['TH', '66'], ['SG', '65'], ['MY', '60'], ['AU', '61'], ['PH', '63'], ['ID', '62'], ['VN', '84'], ['IN', '91'], ['GB', '44'], ['FR', '33'], ['DE', '49'], ['IT', '39'], ['ES', '34'], ['CA', '1'], ['NZ', '64'], ['MO', '853'],
+    ['NL', '31'], ['CH', '41'], ['SE', '46'], ['NO', '47'], ['DK', '45'], ['FI', '358'], ['BE', '32'], ['AT', '43'], ['IE', '353'], ['PT', '351'], ['PL', '48'], ['RU', '7'], ['BR', '55'], ['MX', '52'], ['AE', '971'], ['IL', '972'], ['TR', '90'], ['SA', '966'], ['MN', '976'], ['KH', '855'], ['MM', '95'], ['LA', '856'], ['NP', '977'], ['BD', '880'], ['LK', '94'], ['PK', '92']]
+  const flag = (cc) => String.fromCodePoint(...cc.split('').map((c) => 0x1F1E6 + c.charCodeAt(0) - 65))
+  function regionName(cc) { try { return new Intl.DisplayNames([state.lang], { type: 'region' }).of(cc) || cc } catch (e) { return cc } }
+  let abroadTouched = false
+  // 端末の言語から、国・地域の見当をつける（わからなければ、お客さまに選んでもらう）
+  function guessRegion() {
+    for (const l of (navigator.languages || [navigator.language || ''])) {
+      const m = String(l).match(/[-_]([A-Za-z]{2})$/); const cc = m && m[1].toUpperCase()
+      if (cc && DIALS.some((d) => d[0] === cc)) return cc
+    }
+    return state.lang === 'zh-Hant' ? 'TW' : state.lang === 'zh-Hans' ? 'CN' : ''
+  }
+  function renderDial() {
+    const sel = $('dial'); const keep = sel.options.length ? sel.value : guessRegion()
+    sel.innerHTML = '<option value="">' + esc(t('dialPick')) + '</option>' + DIALS.map(([cc, n]) => '<option value="' + cc + '">' + flag(cc) + ' +' + n + '　' + esc(regionName(cc)) + '</option>').join('') + '<option value="other">🌐 ' + esc(t('dialOther')) + '</option>'
+    sel.value = keep
+    // 日本語以外の画面では、はじめから海外の番号の入力にしておく（日本の番号の人はチェックを外す）
+    if (!abroadTouched) $('abroad').checked = state.lang !== 'ja'
+    const on = $('abroad').checked
+    sel.hidden = !on
+    $('phone').placeholder = !on ? t('phPhone') : sel.value === 'other' ? '+__ ________' : t('phAbroad')
+  }
+  // 送る電話番号。海外の番号は「+国の番号＋番号（先頭の0は取る）」にまとめる
+  function phoneValue() {
+    const raw = $('phone').value.trim().normalize('NFKC')
+    if (!$('abroad').checked || !raw) return raw
+    const d = DIALS.find((x) => x[0] === $('dial').value)
+    if (!d) return raw
+    if (/^(\+|00)/.test(raw.replace(/[^\d+]/g, ''))) return raw // 国の番号から入れてくれたときは、そのまま
+    return '+' + d[1] + raw.replace(/\D/g, '').replace(/^0+/, '')
+  }
+  // 電話番号のまちがい（なければ空）
+  function phoneProblem() {
+    const raw = $('phone').value.trim()
+    if (!raw) return ''
+    if ($('abroad').checked) {
+      if (!$('dial').value) return t('badDial')
+      const p = phoneValue().replace(/[^\d+]/g, '')
+      return (/^\+\d{8,15}$/.test(p) || /^00\d{8,15}$/.test(p)) ? '' : ($('dial').value === 'other' ? t('badPhone') : t('badAbroad'))
+    }
+    return phoneOk(raw) ? '' : t('badPhone')
+  }
   // お名前：日本語の画面ではカタカナだけ（ひらがな・半角カナはカタカナに直す）
   const toKatakana = (v) => v.normalize('NFKC').replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s　]+/g, ' ').trim()
   const nameOk = (v) => !!v.trim() && (state.lang !== 'ja' || (/^[\u30A1-\u30FA\u30FC・ ]+$/.test(toKatakana(v)) && /[\u30A1-\u30FA]/.test(toKatakana(v))))
@@ -601,7 +654,7 @@
     document.documentElement.lang = lang
     document.querySelectorAll('#langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
     document.querySelectorAll('[data-t]').forEach((el) => { if (el.hasAttribute('data-html')) el.innerHTML = t(el.dataset.t); else el.textContent = t(el.dataset.t) })
-    $('name').placeholder = t('phNamePh'); $('phone').placeholder = t('phPhone')
+    $('name').placeholder = t('phNamePh'); renderDial()
     if (!state.config) return
     const policy = t('policy')(state.config.cancelFeePerPerson, state.config.lateReleaseMinutes)
     $('policy').innerHTML = policy; $('policy2').innerHTML = policy
@@ -992,7 +1045,7 @@
     return {
       store: state.store, date: $('date').value, time: state.time, people: Number($('people').value),
       adults: Number($('adults').value), kids: Number($('kids').value),
-      name: state.lang === 'ja' ? toKatakana($('name').value) : $('name').value.trim(), phone: $('phone').value.trim().normalize('NFKC'), email: '',
+      name: state.lang === 'ja' ? toKatakana($('name').value) : $('name').value.trim(), phone: phoneValue(), email: '',
       note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value, lang: state.lang,
       plan: state.plan, course: state.plan === 'course' ? state.course : '', drink: state.plan === 'course' && state.drink,
       tables: seatChoice() ? state.tables : 0,
@@ -1011,7 +1064,7 @@
     if (!$('name').value.trim()) out.push([t('name'), $('name')])
     else if (!nameOk($('name').value)) out.push([t('badName'), $('name')])
     if (!$('phone').value.trim()) out.push([t('phone'), $('phone')])
-    else if (!phoneOk(v.phone)) out.push([t('badPhone'), $('phone')])
+    else if (phoneProblem()) out.push([phoneProblem(), $('abroad').checked && !$('dial').value ? $('dial') : $('phone')])
     if (!v.agree) out.push([t('missAgree'), $('agree').parentNode])
     return out
   }
@@ -1031,7 +1084,9 @@
   }
   ;['name', 'phone', 'note'].forEach((id) => $(id).addEventListener('input', update))
   $('agree').addEventListener('change', update)
-  $('phone').addEventListener('blur', () => { $('phoneErr').textContent = $('phone').value && !phoneOk($('phone').value) ? t('badPhone') : '' })
+  $('phone').addEventListener('blur', () => { $('phoneErr').textContent = phoneProblem() })
+  $('abroad').addEventListener('change', () => { abroadTouched = true; renderDial(); $('phoneErr').textContent = phoneProblem(); update() })
+  $('dial').addEventListener('change', () => { renderDial(); $('phoneErr').textContent = phoneProblem(); update() })
   $('name').addEventListener('blur', () => {
     if (state.lang === 'ja' && $('name').value) $('name').value = toKatakana($('name').value)
     $('nameErr').textContent = $('name').value && !nameOk($('name').value) ? t('badName') : ''

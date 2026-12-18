@@ -510,8 +510,8 @@
     const d = day
     $('closed').hidden = !d.closed
     $('closed').textContent = d.note ? 'この日は' + d.note + 'の営業です（ネット予約は受けていません）' : 'この日はネット予約を受けていません'
-    // その日は受けない時間（枠が0）で、予約も入っていないものは出さない（ランチのない日の11〜13時など）
-    $('slots').innerHTML = d.slots.filter((s) => s.limit !== 0 || s.groups).map((s) => {
+    // 受け付けない時間も、予約が入っていてもいなくても「受付なし」として必ず出す（電話で入れることがあるので、時間があることを見せる）
+    $('slots').innerHTML = d.slots.map((s) => {
       if (viewOnly) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left"><b>' + s.groups + '</b> 組</div><div class="sum">' + s.people + '名</div></div>'
       if (s.limit === 0) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">受付なし</div><div class="sum">' + s.groups + '組</div></div>'
       if (s.limit == null) return '<div class="slot"><div class="t">' + s.time + '</div><div class="left">上限なし</div><div class="sum">' + s.groups + '組</div></div>'

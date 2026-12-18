@@ -107,6 +107,7 @@
   .field input, .field select { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 14px; min-height: 48px; min-width: 64px; }
+  .freeTime { margin-top: 8px; } .freeTime input { max-width: 200px; } .freeTime small { display: block; margin-top: 6px; color: var(--sub); font-size: 13px; }
   .chip small.cl { display: block; font-size: 12px; color: var(--ok); font-weight: 700; }
   .chip small.cl.few { color: var(--warn); } .chip small.cl.full { color: var(--accent); }
   .chip[aria-pressed=true] small.cl { color: #fff; }
@@ -288,7 +289,8 @@
     </div>
     <input type="hidden" id="fPeople">
     <div class="field"><label for="fDateBtn">日にち</label><button type="button" class="datebtn" id="fDateBtn"></button><input type="hidden" id="fDate"></div>
-    <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div></div>
+    <div class="field" id="fTimesBox"><label>時間</label><div class="chips" id="fTimes"></div>
+      <div class="freeTime" id="fFreeBox" hidden><input type="time" id="fFree" aria-label="時間を入れる"><small id="fFreeHint"></small></div></div>
     <div class="field" id="fTablesBox"><label>席（人数から決まります）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
     <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
@@ -601,7 +603,8 @@
   $('calGrid').onclick = (ev) => { const b = ev.target.closest('[data-d]'); if (b) { $('cal').close(); if (calCb) calCb(b.dataset.d) } }
 
   // ───── 電話予約の入力 ─────
-  const f = { time: '', tables: 0, day: null }
+  // free＝「時間指定」を押して、枠にない時間を自分で入れているとき（常連さん・特別枠など）
+  const f = { time: '', tables: 0, day: null, free: false }
   // 人数は「大人」と「お子さま」に分けて入れる（合計は fPeople に入れて、席の計算に使う）
   const KIDS_AGE = { 帆立家: '未就学児', 南大門: '小学3年生以下', 柿源: '小学生以下' }
   $('fKidsAge').textContent = '（' + (KIDS_AGE[store] || '小学生以下') + '）'
@@ -641,8 +644,10 @@
     const times = (SLOTS[store] || []).slice()
     const mine = f.edit && times.indexOf(f.edit.time) < 0 ? f.edit.time : ''
     if (mine) { times.push(mine); times.sort() }
-    chips('fTimes', times, f.time, (v) => {
-      if (v === mine) return v + '<small class="cl">今の時間（枠の外）</small>'
+    times.push('free')
+    chips('fTimes', times, f.free ? 'free' : f.time, (v) => {
+      if (v === 'free') return '時間指定<small class="cl">' + (f.free && f.time ? f.time : '自分で入れる') + '</small>'
+      if (v === mine) return v + '<small class="cl">今の時間（' + (slotFor(v) ? slotFor(v) + 'の枠' : '枠の外') + '）</small>'
       const sl = f.day && f.day.slots.find((x) => x.time === v)
       if (!f.day) return v + '<small class="cl">読み込み中…</small>'
       if (f.day.closed) return v + '<small class="cl full">' + esc(f.day.note || 'ネット受付なしの日') + '</small>'
@@ -652,8 +657,32 @@
       if (sl.left < need) return v + '<small class="cl full">残り' + sl.left + unit + '・足りません</small>'
       return v + '<small class="cl' + (sl.left - need <= 0 ? ' few' : '') + '">残り' + sl.left + unit + '</small>'
     })
+    // 時間指定：入れた時間が、どの枠から引かれるかを下に出す
+    $('fFreeBox').hidden = !f.free
+    if (f.free) {
+      if ($('fFree').value !== f.time) $('fFree').value = f.time
+      const s = f.time && slotFor(f.time)
+      $('fFreeHint').textContent = !f.time ? '時間を入れてください（例：18:00）' : s ? s + ' の枠から引きます' : 'どの枠からも引きません（枠の外の予約）'
+    }
   }
-  $('fTimes').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.time = b.dataset.v; renderForm() } }
+  // その時間が数えられる枠（枠の時間から、その枠にいる時間のあいだ。Code.gs の slotOf_ と同じ決まり）。なければ ''
+  const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+  function slotFor(time) {
+    let hit = ''
+    ;(SLOTS[store] || []).forEach((sTime) => {
+      const sl = f.day && f.day.slots && f.day.slots.find((x) => x.time === sTime)
+      const stay = (sl && sl.stay) || 120
+      if (toMin(time) >= toMin(sTime) && toMin(time) < toMin(sTime) + stay) hit = sTime
+    })
+    return hit
+  }
+  $('fTimes').onclick = (ev) => {
+    const b = ev.target.closest('[data-v]'); if (!b) return
+    $('fErr').textContent = ''
+    if (b.dataset.v === 'free') { if (!f.free) { f.free = true; f.time = '' } renderForm(); $('fFree').focus(); return }
+    f.free = false; f.time = b.dataset.v; renderForm()
+  }
+  $('fFree').oninput = $('fFree').onchange = () => { const v = $('fFree').value; f.time = /^\d{2}:\d{2}/.test(v) ? v.slice(0, 5) : ''; $('fErr').textContent = ''; renderForm() }
   $('fTables').onclick = (ev) => { const b = ev.target.closest('[data-v]'); if (b) { f.tables = Number(b.dataset.v); renderForm() } }
   function loadFormDay() {
     const want = $('fDate').value
@@ -673,13 +702,13 @@
   }
   function openEdit(e) {
     formMode(e)
-    f.time = e.time; f.tables = e.tables || 0
+    f.time = e.time; f.tables = e.tables || 0; f.free = false
     $('fDate').value = e.date; setParty(e.people, e.kids); $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; $('fNote').value = e.note || ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
   $('addBtn').onclick = () => {
     formMode(null)
-    f.time = ''; f.tables = 0
+    f.time = ''; f.tables = 0; f.free = false
     $('fDate').value = date; setParty(0, 0); $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
@@ -701,11 +730,13 @@
     // 空きが足りないときは、念のため確かめる（お店の判断で入れることもあるので、止めはしない）
     const fd = f.day && f.day.date === form.date ? f.day : days[form.date]
     if (fd) {
-      const s = fd.slots.find((x) => x.time === form.time)
+      // 時間指定で入れた時間は、その時間が引かれる枠で確かめる（18:00 なら 17:00 の枠。枠の外なら確かめない）
+      const key = slotFor(form.time) || form.time
+      const s = fd.slots.find((x) => x.time === key)
       let need = form.tables || (fd.tableSize ? Math.ceil(form.people / fd.tableSize) : 1)
       // 直すとき：同じ日・同じ枠のままなら、今使っている分は引いて考える
-      if (f.edit && f.edit.date === form.date && f.edit.slot === form.time) need -= f.edit.tables || (fd.tableSize ? Math.ceil((f.edit.people || 2) / fd.tableSize) : 1)
-      if (s && s.limit != null && s.left < need && !confirm(s.limit === 0 ? 'この日の ' + form.time + ' は予約を受けない時間です。それでも入れますか？' : form.time + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
+      if (f.edit && f.edit.date === form.date && f.edit.slot === key) need -= f.edit.tables || (fd.tableSize ? Math.ceil((f.edit.people || 2) / fd.tableSize) : 1)
+      if (s && s.limit != null && s.left < need && !confirm(s.limit === 0 ? 'この日の ' + key + ' は予約を受けない時間です。それでも入れますか？' : key + ' の枠は残り ' + s.left + ' です。それでも入れますか？')) return
     }
     $('fSave').disabled = true; $('fErr').textContent = ''
     ;(f.edit ? call('adminUpdate', f.edit.id, form) : call('adminAdd', form)).then(() => {

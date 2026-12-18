@@ -671,7 +671,8 @@
     let hit = ''
     ;(SLOTS[store] || []).forEach((sTime) => {
       const sl = f.day && f.day.slots && f.day.slots.find((x) => x.time === sTime)
-      const stay = (sl && sl.stay) || 120
+      // その日の情報がまだ届いていないときは、昼の枠は60分、夜の枠は120分として見る
+      const stay = (sl && sl.stay) || (toMin(sTime) < 15 * 60 ? 60 : 120)
       if (toMin(time) >= toMin(sTime) && toMin(time) < toMin(sTime) + stay) hit = sTime
     })
     return hit

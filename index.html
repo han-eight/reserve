@@ -78,6 +78,7 @@
   .cal-day:disabled { color: var(--faint); cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--line); }
   .walkin { font-size: 13px; line-height: 1.7; margin: 14px 0 0; padding: 14px 14px; border-radius: 10px; background: #f3efe6; color: var(--ink, #333); }
   .walkin .nb { display: inline-block; }
+  .walkin.stay b { font-size: 15px; }
   .walkin b { font-weight: 700; font-size: 17px; line-height: 1.6; display: inline-block; padding: 2px 0; }
   .cal-picked { font-size: 13px; margin: 10px 2px 0; color: var(--sub); }
   .cal-picked b { color: var(--ink); font-weight: 600; font-size: 18px; letter-spacing: .06em; }
@@ -261,6 +262,7 @@
       <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
       <div class="field-error" id="peopleErr"></div>
+      <p class="walkin stay" id="stayNote" hidden></p>
       <p class="walkin" id="walkIn" hidden data-t="walkIn" data-html>ネットのご予約が満席の時間でも、<br><b><span class="nb">直接ご来店いただければ</span><span class="nb">ご入店可能でございます。</span></b><br>混み合っている場合は、お待ちいただくことがございます。</p>
       <div id="seatBox" hidden>
         <label><span data-t="seating">お席</span><span class="req" data-t="req">必須</span></label>
@@ -380,6 +382,8 @@
       seating: 'お席', seatOne: '1テーブル', seatOneSub: (n) => n + '名さまで少し狭め', seatTwo: '2テーブル', seatTwoSub: '分かれてのお席', seatNoTwo: 'この時間は2テーブルの空きがありません', kSeat: 'お席', seatLine: (k) => k === 1 ? '1テーブル（少し狭め）' : '2テーブル（分かれてお座り）',
       needStore: '先に店舗をお選びください。', needDate: '先に日にちをお選びください。', checking: '空き状況を確認しています…',
       noOnline: 'この日はネットでのご予約を承っておりません。',
+      kStay: 'お席の時間', dur: (m) => (m >= 60 ? Math.floor(m / 60) + '時間' : '') + (m % 60 ? (m % 60) + '分' : ''),
+      stayNote: (a, b) => 'お席は<b>' + a + '制</b>です。<br>ラストオーダーは、ご予約のお時間から' + b + '後です。', stayLine: (a, b) => a + '制（ラストオーダーは' + b + '後）',
       walkIn: 'ネットのご予約が満席の時間でも、<br><b><span class="nb">直接ご来店いただければ</span><span class="nb">ご入店可能でございます。</span></b><br>混み合っている場合は、お待ちいただくことがございます。',
       sPast: '受付終了', sFull: '満席', sNo: '空きなし', sFew: '残りわずか', sOk: '空席あり',
       noSeat: (t, n) => t + ' は ' + n + '名さまのお席がご用意できません。別の時間をお選びください。',
@@ -416,6 +420,8 @@
       seating: 'Seating', seatOne: 'One table', seatOneSub: (n) => 'A little snug for ' + n, seatTwo: 'Two tables', seatTwoSub: 'Seated separately', seatNoTwo: 'Two tables are not available at this time.', kSeat: 'Seating', seatLine: (k) => k === 1 ? 'One table (a little snug)' : 'Two tables (seated separately)',
       needStore: 'Please choose a restaurant first.', needDate: 'Please choose a date first.', checking: 'Checking availability…',
       noOnline: 'Online reservations are not available on this day.',
+      kStay: 'Seating time', dur: (m) => (m % 60 ? m + ' minutes' : (m / 60) + (m === 60 ? ' hour' : ' hours')),
+      stayNote: (a, b) => 'Tables are reserved for <b>' + a + '</b>.<br>Last order is ' + b + ' after your reservation time.', stayLine: (a, b) => a + ' (last order after ' + b + ')',
       walkIn: 'Even when online reservations are full, <b>walk-in guests are always welcome.</b><br>Please note that you may need to wait when we are busy.',
       sPast: 'Closed', sFull: 'Full', sNo: 'Unavailable', sFew: 'Few left', sOk: 'Available',
       noSeat: (t, n) => 'We cannot seat ' + n + ' at ' + t + '. Please choose another time.',
@@ -452,6 +458,8 @@
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍挤', seatTwo: '两桌', seatTwoSub: '分开就座', seatNoTwo: '该时段没有两桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍挤）' : '两桌（分开就座）',
       needStore: '请先选择店铺。', needDate: '请先选择日期。', checking: '正在查询空位…',
       noOnline: '当天不接受网上预约。',
+      kStay: '用餐时间', dur: (m) => (m % 60 ? m + '分钟' : (m / 60) + '小时'),
+      stayNote: (a, b) => '用餐时间为<b>' + a + '</b>。<br>最后点餐时间为预约时间起' + b + '后。', stayLine: (a, b) => a + '（' + b + '后最后点餐）',
       walkIn: '即使网上预约已满，<b>也欢迎您直接到店用餐。</b><br>客满时可能需要稍作等候，敬请谅解。',
       sPast: '已截止', sFull: '已满', sNo: '无空位', sFew: '少量剩余', sOk: '有空位',
       noSeat: (t, n) => t + ' 无法安排 ' + n + ' 位的座位，请选择其他时间。',
@@ -488,6 +496,8 @@
       seating: '座位', seatOne: '一桌', seatOneSub: (n) => n + '位稍擠', seatTwo: '兩桌', seatTwoSub: '分開就座', seatNoTwo: '該時段沒有兩桌空位。', kSeat: '座位', seatLine: (k) => k === 1 ? '一桌（稍擠）' : '兩桌（分開就座）',
       needStore: '請先選擇店鋪。', needDate: '請先選擇日期。', checking: '正在查詢空位…',
       noOnline: '當天不接受網路預約。',
+      kStay: '用餐時間', dur: (m) => (m % 60 ? m + '分鐘' : (m / 60) + '小時'),
+      stayNote: (a, b) => '用餐時間為<b>' + a + '</b>。<br>最後點餐時間為預約時間起' + b + '後。', stayLine: (a, b) => a + '（' + b + '後最後點餐）',
       walkIn: '即使網路預約已滿，<b>也歡迎您直接到店用餐。</b><br>客滿時可能需要稍作等候，敬請見諒。',
       sPast: '已截止', sFull: '已滿', sNo: '無空位', sFew: '少量剩餘', sOk: '有空位',
       noSeat: (t, n) => t + ' 無法安排 ' + n + ' 位的座位，請選擇其他時間。',
@@ -736,7 +746,7 @@
   const BUILTIN = {
     stores: [
       { name: '南大門', open: false, label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-06'], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [] },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, walkIn: true, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [] },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, walkIn: true, seatLimit: { from: '15:00', minutes: 120, lastOrder: 90 }, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [] },
       { name: '柿源', open: false, label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-05'], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000, lateReleaseMinutes: 15,
@@ -1085,7 +1095,12 @@
     list.forEach(([, el]) => el.classList.add('need'))
     return list
   }
+  // お席の時間の決まり（seatLimit のあるお店で、from より後の時間を選んだときだけ）。例：2時間制・ラストオーダー1時間30分後
+  function stayRule(time) { const s = state.store && storeConf(); const r = s && s.seatLimit; return r && time && time >= r.from ? r : null }
   function update() {
+    const stay = stayRule(state.time)
+    $('stayNote').hidden = !stay
+    if (stay) $('stayNote').innerHTML = t('stayNote')(t('dur')(stay.minutes), t('dur')(stay.lastOrder))
     $('walkIn').hidden = !(state.store && storeConf() && storeConf().walkIn)
     renderMissing()
   }
@@ -1109,6 +1124,8 @@
     // 人数で席の種類が決まるお店（柿源）：カウンター／2名席…を出す
     const seatType = (storeConf().seatTypes || []).find((s) => v.people <= s.max)
     if (seatType) rows.splice(3, 0, [t('kSeat'), seatType[state.lang] || seatType.ja, true])
+    const stay = stayRule(v.time)
+    if (stay) rows.push([t('kStay'), t('stayLine')(t('dur')(stay.minutes), t('dur')(stay.lastOrder))])
     if (v.note) rows.push([t('kNote'), v.note])
     $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
   }

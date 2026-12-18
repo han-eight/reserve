@@ -76,10 +76,6 @@
   .rsv .detail .pt { color: var(--ink); font-size: 16px; }
   .listbox .group h3 small { font-size: 14px; font-weight: 400; margin-left: 10px; color: var(--sub); }
   .listbox .group h3 span { display: inline-block; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 12px; font-size: 16px; }
-  .bar { height: 8px; background: #eee8df; border-radius: 4px; margin: 8px 0 6px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--ok); }
-  .bar i.few { background: var(--warn); }
-  .bar i.full { background: var(--accent); }
 
   /* 予約の一覧 */
   .group { margin-bottom: 18px; }
@@ -167,7 +163,7 @@
   .cell .ln.s4 { background: #fde6cf; } .cell .ln.s4 b { color: #8a4300; }
   .cell .ln.s5 { background: #fbdcd3; } .cell .ln.s5 b { color: #8a2f1c; }
   .cell .ln.isnew { box-shadow: inset 3px 0 0 var(--new); font-weight: 700; }
-  .cell .more, .cell .tot { color: var(--sub); font-size: 11px; text-align: right; margin-top: auto; }
+  .cell .tot { color: var(--sub); font-size: 11px; text-align: right; margin-top: auto; }
   .cell .sc { display: none; }
 
   /* ───── スマホ（幅が狭いとき） ───── */
@@ -201,7 +197,6 @@
     .dots { gap: 4px; flex-wrap: nowrap; } .dots i { flex: 0 1 13px; width: auto; height: auto; aspect-ratio: 1; min-width: 0; border-width: 1.5px; }
     .pill { flex-direction: column; align-items: stretch; gap: 0; border-radius: 10px; padding: 4px 8px; font-size: 13px; min-width: 0; }
     .pill { padding: 4px 6px; } .pill span { font-size: 11px; white-space: normal; } .pill span u { display: none; } .pill span i:first-child { margin-right: 3px; }
-    .slot .sum .lim { display: none; }
     .slot { padding: 10px 8px; } .slot .sum { font-size: 11px; }
     .listbox { padding: 10px 8px 0; }
     .slot { padding: 8px 10px; border-radius: 10px; }
@@ -227,7 +222,7 @@
     .cell { min-height: 50px; padding: 3px 1px; border-radius: 6px; gap: 0; align-items: center; line-height: 1.3; }
     .cell .dn { font-size: 14px; }
     .cell .ms { font-size: 9.5px; padding: 0 2px; letter-spacing: -.04em; white-space: nowrap; }
-    .cell .ln, .cell .more, .cell .tot { display: none; }
+    .cell .ln, .cell .tot { display: none; }
     .cell .sc { display: block; width: 100%; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
     .cell .sc div { border-radius: 4px; margin-top: 2px; }
     .cell .sc .s0 { background: #e3f1e8; color: #23603f; }

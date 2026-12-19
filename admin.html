@@ -101,7 +101,9 @@
   dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); }
   dialog::backdrop { background: rgba(20,28,38,.55); }
   .form { padding: 20px; }
-  .form h2 { margin: 0 0 12px; }
+  .form h2 { margin: 0 52px 12px 0; }
+  .fclose { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #f1ede6; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+  .chip:disabled { opacity: .5; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 4px; }
   .field input, .field select { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 48px; background: #fff; }
@@ -280,9 +282,10 @@
 
 <dialog id="dlg">
   <form class="form" id="form" method="dialog">
+    <button type="button" class="fclose" id="fClose" aria-label="閉じる">×</button>
     <h2 id="fTitle">電話予約を入れる</h2>
     <p class="fhint" id="fHint" hidden>この予約は、人数・日にち・時間・席を編集できます。お名前や電話番号は、カレンダーで変更してください。</p>
-    <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：山田"></div>
+    <div class="field"><label for="fName">お名前</label><input id="fName" autocomplete="off" placeholder="例：ヤマダ"></div>
     <div class="row2 keep">
       <div class="field"><label for="fAdults">大人</label><select id="fAdults"></select></div>
       <div class="field"><label for="fKids">お子さま<small id="fKidsAge"></small></label><select id="fKids"></select></div>
@@ -293,7 +296,8 @@
       <div class="freeTime" id="fFreeBox" hidden><input type="time" id="fFree" aria-label="時間を入れる"><small id="fFreeHint"></small></div></div>
     <div class="field" id="fTablesBox"><label>席（人数から決まります）</label><div class="chips" id="fTables"></div></div>
     <div class="field"><label for="fPhone">電話番号</label><input id="fPhone" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678"></div>
-    <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：子ども1名、小上がり希望"></div>
+    <div class="field" id="fWishBox" hidden><label>席の希望</label><div class="chips"><button type="button" class="chip" id="fKoagari" aria-pressed="false">小上がり希望</button></div></div>
+    <div class="field"><label for="fNote">メモ（任意）</label><input id="fNote" autocomplete="off" placeholder="例：誕生日、アレルギーあり"></div>
     <div class="err" id="fErr"></div>
     <div class="foot">
       <button class="btn danger" type="button" id="fDelete" hidden>この予約を取り消す</button>
@@ -605,6 +609,15 @@
   // ───── 電話予約の入力 ─────
   // free＝「時間指定」を押して、枠にない時間を自分で入れているとき（常連さん・特別枠など）
   const f = { time: '', tables: 0, day: null, free: false }
+  // 小上がり希望：ボタンで入れる（メモの頭に「小上がり希望」と書いて残す。編集で開くと、ボタンに戻る）
+  const KOAGARI = '小上がり希望'
+  $('fWishBox').hidden = store !== '帆立家'
+  const setKoagari = (on) => $('fKoagari').setAttribute('aria-pressed', String(!!on))
+  const hasKoagari = () => !$('fWishBox').hidden && $('fKoagari').getAttribute('aria-pressed') === 'true'
+  $('fKoagari').onclick = () => setKoagari(!hasKoagari())
+  // メモを、ボタンの分と、手で書いた分に分ける
+  const splitNote = (note) => { const on = !$('fWishBox').hidden && String(note || '').indexOf(KOAGARI) >= 0; return { on: on, text: on ? String(note).split(KOAGARI).join('').replace(/^[、,\s　]+|[、,\s　]+$/g, '').replace(/[、,]{2,}/g, '、') : String(note || '') } }
+  const fullNote = () => { const t = $('fNote').value.trim(); return hasKoagari() ? KOAGARI + (t ? '、' + t : '') : t }
   // 人数は「大人」と「お子さま」に分けて入れる（合計は fPeople に入れて、席の計算に使う）
   const KIDS_AGE = { 帆立家: '未就学児', 南大門: '小学3年生以下', 柿源: '小学生以下' }
   $('fKidsAge').textContent = '（' + (KIDS_AGE[store] || '小学生以下') + '）'
@@ -700,21 +713,21 @@
     const lock = !!e && !e.src
     $('fHint').hidden = !lock
     $('fDelete').hidden = !e
-    ;['fName', 'fPhone', 'fNote'].forEach((id) => { $(id).disabled = lock })
+    ;['fName', 'fPhone', 'fNote', 'fKoagari'].forEach((id) => { $(id).disabled = lock })
   }
   function openEdit(e) {
     formMode(e)
     f.time = e.time; f.tables = e.tables || 0; f.free = false
-    $('fDate').value = e.date; setParty(e.people, e.kids); $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; $('fNote').value = e.note || ''; $('fErr').textContent = ''
+    $('fDate').value = e.date; setParty(e.people, e.kids); $('fName').value = nameOf(e).replace(/様$/, ''); $('fPhone').value = e.phone || ''; const n = splitNote(e.note); $('fNote').value = n.text; setKoagari(n.on); $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
   $('addBtn').onclick = () => {
     formMode(null)
     f.time = ''; f.tables = 0; f.free = false
-    $('fDate').value = date; setParty(0, 0); $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; $('fErr').textContent = ''
+    $('fDate').value = date; setParty(0, 0); $('fName').value = ''; $('fPhone').value = ''; $('fNote').value = ''; setKoagari(false); $('fErr').textContent = ''
     $('dlg').showModal(); loadFormDay()
   }
-  $('fCancel').onclick = () => $('dlg').close()
+  $('fCancel').onclick = $('fClose').onclick = () => $('dlg').close()
   // 取り消しは、編集の画面からだけできる（一覧から押しまちがえないように）
   $('fDelete').onclick = () => {
     const e = f.edit; if (!e) return
@@ -724,7 +737,7 @@
   }
   $('form').onsubmit = (ev) => {
     ev.preventDefault()
-    const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), kids: Number($('fKids').value) || 0, tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim() }
+    const form = { date: $('fDate').value, time: f.time, people: Number($('fPeople').value), kids: Number($('fKids').value) || 0, tables: f.tables, name: $('fName').value.trim(), phone: $('fPhone').value.trim(), note: fullNote() }
     if (!form.date) { $('fErr').textContent = '日にちを選んでください'; return }
     if (!form.people) { $('fErr').textContent = '人数を選んでください'; return }
     if (!form.time) { $('fErr').textContent = '時間を選んでください'; return }

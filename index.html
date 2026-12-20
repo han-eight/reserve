@@ -142,8 +142,20 @@
 
   /* はじめの言語えらび */
   .pick { display: none; min-height: 100vh; min-height: 100svh; padding: 0 0 40px; flex-direction: column; justify-content: center; text-align: center; color: var(--on-bg); }
-  .picking .pick { display: flex; }
-  .picking .langs, .picking header, .picking form, .picking .tel { display: none; }
+  .picking #pick, .choosing #modePick { display: flex; }
+  .picking .langs, .picking header, .picking form, .picking .tel, .choosing header, .choosing form, .choosing .tel { display: none; }
+  .picking #modePick { display: none; }
+  .pick-list button small { display: block; font-size: 12px; letter-spacing: .06em; opacity: .75; margin-top: 4px; }
+  /* テイクアウトの注文（品ごとに数を選ぶ） */
+  .modeback { font: inherit; font-size: 13px; display: block; margin: 0 auto 14px; padding: 8px 12px; border: 0; background: transparent; color: var(--on-bg-sub); text-decoration: underline; cursor: pointer; }
+  .to-items { display: grid; gap: 8px; }
+  .to-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 2px; background: #fff; }
+  .to-item b { font-size: 17px; font-weight: 600; letter-spacing: .06em; }
+  .to-item small { display: block; font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .qty { display: flex; align-items: center; gap: 4px; flex: none; }
+  .qty button { font: inherit; font-size: 22px; line-height: 1; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); cursor: pointer; }
+  .qty button:disabled { opacity: .3; cursor: default; }
+  .qty output { min-width: 2em; text-align: center; font-size: 20px; font-weight: 600; }
   .pick .eyebrow { margin-bottom: 14px; }
   .pick h1 { margin-bottom: 6px; }
   .pick .sub { color: var(--on-bg-sub); font-size: 14px; letter-spacing: .08em; margin: 0; min-height: 1.7em; }
@@ -225,6 +237,17 @@
       <button type="button" data-pick="zh-Hant" lang="zh-Hant">繁體中文</button>
     </div>
   </section>
+  <!-- テイクアウトのあるお店：言語のあとに、席の予約かテイクアウトかを選ぶ -->
+  <section class="pick" id="modePick">
+    <p class="eyebrow">ONLINE RESERVATION</p>
+    <h1 id="modeName"></h1>
+    <div class="rule"></div>
+    <p class="ask" data-t="modeAsk">ご希望の内容をお選びください</p>
+    <div class="pick-list">
+      <button type="button" data-mode="seat"><span data-t="modeSeat">お席のご予約</span></button>
+      <button type="button" data-mode="takeout"><span data-t="modeTakeout">うな重テイクアウトのご予約</span><small data-t="modeTakeoutSub">お店でのお受け取り</small></button>
+    </div>
+  </section>
   <nav class="langs" id="langs" aria-label="Language">
     <button type="button" data-lang="ja">日本語</button>
     <button type="button" data-lang="en">English</button>
@@ -240,13 +263,20 @@
 
   <!-- 入力 -->
   <form id="form" novalidate>
+    <button type="button" class="modeback" id="modeBack" hidden data-t="modeBack">← お席のご予約／テイクアウトを選び直す</button>
     <div class="card" id="storeCard">
       <div class="step"><span class="n">01</span><span data-t="stStore">店舗</span></div>
       <div class="stores" id="stores"></div>
     </div>
 
     <div class="card">
-      <div class="step"><span class="n">02</span><span data-t="stWhen">人数・日にち・時間</span></div>
+      <div class="step"><span class="n">02</span><span data-t="stWhen" id="stWhen">人数・日にち・時間</span></div>
+      <div id="toPart" hidden>
+        <label><span data-t="toItems">ご注文</span><span class="req" data-t="req">必須</span></label>
+        <div class="to-items" id="toItems"></div>
+        <p class="party-total" id="toTotal"></p>
+      </div>
+      <div id="seatPart">
       <label><span data-t="people">人数</span><span class="req" data-t="req">必須</span></label>
       <div class="party">
         <div><span class="party-k"><span data-t="adults">大人</span><small id="adultsAge"></small></span><select id="adults" aria-label="adults"></select></div>
@@ -255,11 +285,12 @@
       <input type="hidden" id="people" value="2">
       <p class="party-total" id="peopleTotal"></p>
       <p class="note" id="bigParty"></p>
+      </div>
       <label><span data-t="date">日にち</span><span class="req" data-t="req">必須</span></label>
       <div class="cal" id="cal"></div>
       <input type="hidden" id="date">
       <p class="cal-picked" id="calPicked">ご来店日をお選びください（線の入った日は承っておりません）</p>
-      <label><span data-t="time">時間</span><span class="req" data-t="req">必須</span></label>
+      <label><span data-t="time" id="timeLabel">時間</span><span class="req" data-t="req">必須</span></label>
       <div class="slots" id="slots"><p class="note">先に日にちをお選びください。</p></div>
       <div class="field-error" id="peopleErr"></div>
       <p class="walkin stay" id="stayNote" hidden></p>
@@ -328,7 +359,7 @@
   <!-- 確認 -->
   <section id="confirm" hidden>
     <div class="card">
-      <div class="step" data-t="confirmTitle">ご予約内容の確認</div>
+      <div class="step" data-t="confirmTitle" id="confirmTitle">ご予約内容の確認</div>
       <dl id="summary"></dl>
     </div>
     <div class="card"><div class="policy" id="policy2"></div></div>
@@ -341,12 +372,12 @@
   <section id="done" hidden>
     <div class="card done">
       <div class="mark"></div>
-      <h2 data-t="doneTitle">ご予約を承りました</h2>
+      <h2 data-t="doneTitle" id="doneTitle">ご予約を承りました</h2>
       <p class="note" data-t="doneThanks">ご来店を心よりお待ちしております</p>
       <p class="id-label">RESERVATION NO.</p>
       <div class="id" id="doneId"></div>
       <p class="done-detail" id="doneText"></p>
-      <p class="note" data-t="doneMail" data-html>この画面がご予約の控えです。<br>スクリーンショットなどで保存してください。<br>変更・キャンセルはお電話にてご連絡ください。</p>
+      <p class="note" data-t="doneMail" data-html id="doneMail">この画面がご予約の控えです。<br>スクリーンショットなどで保存してください。<br>変更・キャンセルはお電話にてご連絡ください。</p>
     </div>
   </section>
 
@@ -356,7 +387,7 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id)
-  const state = { config: null, store: '', slots: [], time: '', lang: 'ja', closedMsg: '', confirming: false, plan: '', course: '', drink: false, tables: 0 }
+  const state = { config: null, store: '', slots: [], time: '', lang: 'ja', closedMsg: '', confirming: false, plan: '', course: '', drink: false, tables: 0, mode: 'seat', modeChosen: false, qty: {} }
 
   // ───── ことば（日本語・英語・中国語 簡体字／繁体字） ─────
   const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant']
@@ -391,6 +422,11 @@
       kStore: '店舗', kWhen: '日時', kPeople: '人数', kName: 'お名前', kPhone: '電話番号', kEmail: 'メール', kNote: 'ご要望',
       loadErr: '読み込めませんでした：', netErr: '通信できませんでした。電波のよい所でもう一度お試しください。',
       tel: 'お電話でのご予約・ご相談', sep: '　',
+      modeAsk: 'ご希望の内容をお選びください', modeSeat: 'お席のご予約', modeTakeout: 'うな重テイクアウトのご予約', modeTakeoutSub: 'お店でのお受け取り', modeBack: '← お席のご予約／テイクアウトを選び直す',
+      toStep: 'ご注文・お受け取りの日時', toLead: 'ご注文の内容と、お受け取りの日時をお選びください', toItems: 'ご注文', toTime: 'お受け取りの時間', toTax: '税込', toTotal: '合計',
+      toPolicy: 'ご注文の変更・キャンセルは、<b>お受け取りの前日まで</b>にお電話でご連絡ください。<br>お支払いは、お受け取りのときに店頭でお願いいたします。',
+      kPickup: 'お受け取り', kOrder: 'ご注文', toConfirmTitle: 'ご注文内容の確認', toSubmit: 'この内容で注文する', toDone: 'ご注文を承りました',
+      toDoneMail: 'この画面がご注文の控えです。<br>スクリーンショットなどで保存してください。<br>変更・キャンセルはお電話にてご連絡ください。',
       plan: 'ご予約の内容', planSeat: '席のみ予約', planCourse: 'コース予約', courseNote: 'コースは大人の人数分をご用意します。お子さまのお料理は、当日お店でご注文ください。',
       yen: (n) => n.toLocaleString('ja-JP') + '円', perPerson: '1名さま・税込', kPlan: 'ご予約', seatOnly: '席のみ',
       courseLine: (name, price, n) => name + '（' + price + ' × 大人' + n + '名さま・税込）',
@@ -429,6 +465,11 @@
       kStore: 'Restaurant', kWhen: 'Date & time', kPeople: 'Guests', kName: 'Name', kPhone: 'Phone', kEmail: 'Email', kNote: 'Requests',
       loadErr: 'Could not load: ', netErr: 'Connection failed. Please try again where the signal is better.',
       tel: 'Reservations & inquiries by phone', sep: ' ', doneSep: '  ·  ',
+      modeAsk: 'What would you like to do?', modeSeat: 'Reserve a table', modeTakeout: 'Order Unaju to take out', modeTakeoutSub: 'Pick up at the restaurant', modeBack: '← Choose again: table or takeout',
+      toStep: 'Order & pickup time', toLead: 'Please choose your order and pickup date and time', toItems: 'Order', toTime: 'Pickup time', toTax: 'tax incl.', toTotal: 'Total',
+      toPolicy: 'To change or cancel your order, please call us <b>by the day before pickup</b>.<br>Please pay at the restaurant when you pick up your order.',
+      kPickup: 'Pickup', kOrder: 'Order', toConfirmTitle: 'Confirm your order', toSubmit: 'Place this order', toDone: 'Your order is confirmed',
+      toDoneMail: 'This screen is your order confirmation.<br>Please save it, for example with a screenshot.<br>To change or cancel, please call us.',
       plan: 'Booking type', planSeat: 'Table only', planCourse: 'Course meal', courseNote: 'The course is prepared for each adult. Please order children\'s meals at the restaurant.',
       yen: (n) => '¥' + n.toLocaleString('en-US'), perPerson: 'per person, tax incl.', kPlan: 'Booking', seatOnly: 'Table only',
       courseLine: (name, price, n) => name + ' (' + price + ' × ' + n + (n === 1 ? ' adult' : ' adults') + ', tax incl.)',
@@ -467,6 +508,11 @@
       kStore: '店铺', kWhen: '日期时间', kPeople: '人数', kName: '姓名', kPhone: '电话', kEmail: '邮箱', kNote: '备注',
       loadErr: '无法加载：', netErr: '网络连接失败，请在信号良好的地方重试。',
       tel: '电话预约・咨询', sep: '　',
+      modeAsk: '请选择您需要的服务', modeSeat: '预约座位', modeTakeout: '预约鳗鱼饭外带', modeTakeoutSub: '到店自取', modeBack: '← 重新选择：订座／外带',
+      toStep: '订单・取餐日期和时间', toLead: '请选择订单内容和取餐日期、时间', toItems: '订单', toTime: '取餐时间', toTax: '含税', toTotal: '合计',
+      toPolicy: '如需更改或取消订单，请<b>最晚于取餐前一天</b>致电联系我们。<br>请在取餐时到店付款。',
+      kPickup: '取餐', kOrder: '订单', toConfirmTitle: '确认订单内容', toSubmit: '确认下单', toDone: '订单已受理',
+      toDoneMail: '本页面即为您的订单凭证。<br>请截图保存。<br>如需更改或取消，请致电联系我们。',
       plan: '预约类型', planSeat: '仅订座', planCourse: '套餐预约', courseNote: '套餐按成人人数准备。儿童餐请到店后点餐。',
       yen: (n) => n.toLocaleString('en-US') + '日元', perPerson: '每位・含税', kPlan: '预约内容', seatOnly: '仅订座',
       courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含税）',
@@ -505,6 +551,11 @@
       kStore: '店鋪', kWhen: '日期時間', kPeople: '人數', kName: '姓名', kPhone: '電話', kEmail: '郵件', kNote: '備註',
       loadErr: '無法載入：', netErr: '網路連線失敗，請在訊號良好的地方重試。',
       tel: '電話預約・諮詢', sep: '　',
+      modeAsk: '請選擇您需要的服務', modeSeat: '預約座位', modeTakeout: '預約鰻魚飯外帶', modeTakeoutSub: '到店自取', modeBack: '← 重新選擇：訂位／外帶',
+      toStep: '訂單・取餐日期與時間', toLead: '請選擇訂單內容與取餐日期、時間', toItems: '訂單', toTime: '取餐時間', toTax: '含稅', toTotal: '合計',
+      toPolicy: '如需更改或取消訂單，請<b>最晚於取餐前一天</b>來電聯繫我們。<br>請於取餐時到店付款。',
+      kPickup: '取餐', kOrder: '訂單', toConfirmTitle: '確認訂單內容', toSubmit: '確認下單', toDone: '訂單已受理',
+      toDoneMail: '本頁面即為您的訂單憑證。<br>請截圖保存。<br>如需更改或取消，請來電聯繫我們。',
       plan: '預約類型', planSeat: '僅訂位', planCourse: '套餐預約', courseNote: '套餐按成人人數準備。兒童餐請到店後點餐。',
       yen: (n) => n.toLocaleString('en-US') + '日圓', perPerson: '每位・含稅', kPlan: '預約內容', seatOnly: '僅訂位',
       courseLine: (name, price, n) => name + '（' + price + ' × 成人' + n + '位・含稅）',
@@ -535,6 +586,7 @@
     [/^同じ電話番号でのご予約が/, { en: 'This phone number has reached the limit for online reservations. For further reservations, please call us.', 'zh-Hans': '该电话号码的网上预约已达上限。如需继续预约，请致电联系我们。', 'zh-Hant': '該電話號碼的網路預約已達上限。如需繼續預約，請來電聯繫我們。' }],
     [/^このお店のネット予約は、ただいま準備中/, { en: 'Online reservations for this restaurant are not available yet.', 'zh-Hans': '该店铺的网上预约尚未开放。', 'zh-Hant': '該店鋪的網路預約尚未開放。' }],
     [/^お席（テーブルの数）/, { en: 'Please choose your seating.', 'zh-Hans': '请选择座位。', 'zh-Hant': '請選擇座位。' }],
+    [/^ご注文の数を選んで/, { en: 'Please choose the quantity.', 'zh-Hans': '请选择数量。', 'zh-Hant': '請選擇數量。' }],
     [/^コースを選んで/, { en: 'Please choose a course.', 'zh-Hans': '请选择套餐。', 'zh-Hant': '請選擇套餐。' }],
     [/^通信できませんでした/, { en: T.en.netErr, 'zh-Hans': T['zh-Hans'].netErr, 'zh-Hant': T['zh-Hant'].netErr }],
   ]
@@ -583,6 +635,7 @@
       return { closed: false, slots }
     },
     reserve(form) { return { id: form.date.replace(/-/g, '').slice(2) + '-DEMO' } },
+    reserveTakeout(form) { return { id: form.date.replace(/-/g, '').slice(2) + '-DEMO' } },
   }
 
   // ───── 小さな道具 ─────
@@ -673,10 +726,9 @@
     document.querySelectorAll('[data-t]').forEach((el) => { if (el.hasAttribute('data-html')) el.innerHTML = t(el.dataset.t); else el.textContent = t(el.dataset.t) })
     $('name').placeholder = t('phNamePh'); renderDial()
     if (!state.config) return
-    const policy = t('policy')(state.config.cancelFeePerPerson, state.config.lateReleaseMinutes)
-    $('policy').innerHTML = policy; $('policy2').innerHTML = policy
     document.querySelectorAll('#stores .chip').forEach((b) => { b.textContent = storeLabel(b.dataset.store) })
     showTitle()
+    applyMode()
     fillPeople(state.store ? storeConf().maxPartySize : 8)
     renderPlan()
     setDate($('date').value)
@@ -745,9 +797,15 @@
     ]
   const BUILTIN = {
     stores: [
-      { name: '南大門', open: false, label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-06'], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [] },
-      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, walkIn: true, seatLimit: { from: '00:00', minutes: 120, lastOrder: 90 }, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [] },
-      { name: '柿源', open: false, label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-05'], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }] },
+      { name: '南大門', open: false, label: '焼肉 南大門 新町店', en: 'Yakiniku Nandaimon Shinmachi', maxPartySize: 8, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-06'], phone: '', courses: NANDAIMON_COURSES, courseRule: { minPeople: 2, daysBefore: 1 }, drink: { price: 2200, minutes: 100, lastOrder: 20 }, tableSize: 4, busyTableSize: 5, busyWeekdays: [5, 6, 0], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '22:00', kidsAge: 'under4th', seatTypes: [], takeout: null },
+      { name: '帆立家', label: '青森 帆立家', en: 'Aomori Hotateya', maxPartySize: 8, closedWeekdays: [], closedDates: ['2027-01-07'], phone: '017-757-9255', courses: [], courseRule: null, drink: null, tableSize: 4, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: true, walkIn: true, seatLimit: { from: '00:00', minutes: 120, lastOrder: 90 }, minDaysAhead: 1, cutoffTime: '23:00', kidsAge: 'preschool', seatTypes: [], takeout: null },
+      { name: '柿源', open: false, label: 'うなぎの柿源', en: 'Unagi Kakigen', maxPartySize: 6, closedWeekdays: [], closedDates: ['2026-12-31', '2027-01-05'], phone: '', courses: [], courseRule: null, drink: null, tableSize: 6, busyTableSize: 0, busyWeekdays: [], busyDates: [], snugChoice: false, minDaysAhead: 1, cutoffTime: '', kidsAge: '', seatTypes: [{ max: 1, ja: 'カウンター', en: 'Counter', 'zh-Hans': '吧台座位', 'zh-Hant': '吧台座位' }, { max: 2, ja: '2名席', en: 'Table for 2', 'zh-Hans': '2人桌', 'zh-Hant': '2人桌' }, { max: 4, ja: '4名席', en: 'Table for 4', 'zh-Hans': '4人桌', 'zh-Hant': '4人桌' }, { max: 6, perSlot: 1, ja: '6名席', en: 'Table for 6', 'zh-Hans': '6人桌', 'zh-Hant': '6人桌' }],
+        // うな重のテイクアウト（Code.gs の takeout と同じにしておく。★ 仮：金額と受け取りの時間はお店に確認中）
+        takeout: { times: [['17:00', '19:30']], stepMinutes: 30, minutes: 30, items: [
+          { id: 'nami', short: '並', price: 0, name: { ja: 'うな重（並）', en: 'Unaju – Regular', 'zh-Hans': '鳗鱼饭（并）', 'zh-Hant': '鰻魚飯（並）' } },
+          { id: 'jo', short: '上', price: 0, name: { ja: 'うな重（上）', en: 'Unaju – Premium', 'zh-Hans': '鳗鱼饭（上）', 'zh-Hant': '鰻魚飯（上）' } },
+          { id: 'tokujo', short: '特上', price: 0, name: { ja: 'うな重（特上）', en: 'Unaju – Special Premium', 'zh-Hans': '鳗鱼饭（特上）', 'zh-Hant': '鰻魚飯（特上）' } },
+        ] } },
     ],
     daysAhead: 60, closedDates: [], cancelFeePerPerson: 3000, lateReleaseMinutes: 15,
   }
@@ -787,14 +845,17 @@
     }
     setLang(pickLang(params))
     if (fixedStore) selectStore(fixedStore.name)
+    // ?mode=takeout のように開くと、選ぶ画面を出さずにそのまま始める
+    if (params.mode === 'takeout' || params.mode === 'seat') setMode(params.mode)
     // はじめの言語えらび：お店の名前を日本語と英語で出しておく
     // お店が決まっているときは「店名（改行）ご予約」
     $('pickName').innerHTML = fixedStore ? esc(fixedStore.label || fixedStore.name) + '<br>ご予約' : 'ご予約'
     $('pickSub').textContent = fixedStore && fixedStore.en ? fixedStore.en + ' Reservation' : 'Reservation'; $('pickSub').hidden = !!fixedStore && !fixedStore.en
     if (params.lang) document.body.classList.remove('picking')
+    maybeChoose()
   }
   document.querySelectorAll('[data-pick]').forEach((b) => {
-    b.onclick = () => { setLang(b.dataset.pick); document.body.classList.remove('picking'); window.scrollTo(0, 0) }
+    b.onclick = () => { setLang(b.dataset.pick); document.body.classList.remove('picking'); maybeChoose(); window.scrollTo(0, 0) }
   })
   // Googleから受け取った最新の設定が、ページの中のものと違っていたら差しかえる
   function applyServerConfig(config) {
@@ -826,11 +887,81 @@
     showTitle()
     fillPeople(storeConf().maxPartySize)
     state.plan = ''; state.course = ''; state.tables = 0
+    state.mode = 'seat'; state.modeChosen = false; state.qty = {}
+    applyMode()
     renderPlan()
     if ($('date').value && dayClosed($('date').value)) setDate('')
     renderCal()
     showTel()
     loadSlots()
+    maybeChoose()
+  }
+
+  // ───── 席の予約／テイクアウト（テイクアウトのあるお店だけ、言語のあとに選ぶ） ─────
+  function storeTakeout() { const s = state.config && state.store && storeConf(); return (s && s.takeout) || null }
+  function isTakeout() { return state.mode === 'takeout' && !!storeTakeout() }
+  function itemName(i) { return i.name[state.lang] || i.name.ja }
+  function orderItems() { const tk = storeTakeout(); return tk ? tk.items.map((i) => ({ item: i, qty: state.qty[i.id] || 0 })).filter((x) => x.qty > 0) : [] }
+  function orderText() { return orderItems().map((x) => itemName(x.item) + ' × ' + x.qty).join(state.lang === 'en' ? ', ' : '、') }
+  function orderTotal() { return orderItems().reduce((n, x) => n + x.item.price * x.qty, 0) }
+  function pickupTimes() {
+    const tk = storeTakeout(); const out = []
+    tk.times.forEach(([a, b]) => { const m = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5)); for (let i = m(a); i <= m(b); i += tk.stepMinutes) out.push(String(i / 60 | 0).padStart(2, '0') + ':' + String(i % 60).padStart(2, '0')) })
+    return out
+  }
+  function maybeChoose() {
+    if (storeTakeout() && !state.modeChosen && !state.notOpen && !document.body.classList.contains('picking')) document.body.classList.add('choosing')
+  }
+  function setMode(mode) {
+    state.mode = mode; state.modeChosen = true
+    document.body.classList.remove('choosing')
+    applyMode(); renderPlan(); renderSeat(); loadSlots()
+    window.scrollTo(0, 0)
+  }
+  // 選んだ内容に合わせて、見出し・案内・キャンセルの文を入れかえる（言語を変えたときも呼ぶ）
+  function applyMode() {
+    const tk = isTakeout()
+    $('seatPart').hidden = tk; $('toPart').hidden = !tk
+    $('modeBack').hidden = !storeTakeout()
+    $('modeName').textContent = state.store ? storeLabel(state.store) : ''
+    $('stWhen').textContent = t(tk ? 'toStep' : 'stWhen'); $('lead').textContent = t(tk ? 'toLead' : 'lead')
+    $('timeLabel').textContent = t(tk ? 'toTime' : 'time')
+    $('confirmTitle').textContent = t(tk ? 'toConfirmTitle' : 'confirmTitle'); $('submit').textContent = submitLabel()
+    $('doneTitle').textContent = t(tk ? 'toDone' : 'doneTitle'); $('doneMail').innerHTML = t(tk ? 'toDoneMail' : 'doneMail')
+    const policy = tk ? t('toPolicy') : t('policy')(state.config.cancelFeePerPerson, state.config.lateReleaseMinutes)
+    $('policy').innerHTML = policy; $('policy2').innerHTML = policy
+    renderItems()
+  }
+  function submitLabel() { return t(isTakeout() ? 'toSubmit' : 'submit') }
+  function renderItems() {
+    const tk = storeTakeout()
+    if (!tk) { $('toItems').innerHTML = ''; return }
+    $('toItems').innerHTML = tk.items.map((i) => { const n = state.qty[i.id] || 0
+      return '<div class="to-item"><div><b>' + esc(itemName(i)) + '</b>' + (i.price ? '<small>' + esc(t('yen')(i.price)) + '（' + esc(t('toTax')) + '）</small>' : '') + '</div>'
+        + '<div class="qty"><button type="button" data-qty="' + esc(i.id) + '" data-d="-1" aria-label="−"' + (n ? '' : ' disabled') + '>−</button><output>' + n + '</output><button type="button" data-qty="' + esc(i.id) + '" data-d="1" aria-label="+"' + (n >= 99 ? ' disabled' : '') + '>＋</button></div></div>' }).join('')
+    const total = orderTotal()
+    $('toTotal').innerHTML = total ? t('toTotal') + '<b>' + esc(t('yen')(total)) + '</b>（' + esc(t('toTax')) + '）' : ''
+  }
+  $('toItems').onclick = (ev) => {
+    const b = ev.target.closest('[data-qty]'); if (!b) return
+    state.qty[b.dataset.qty] = Math.max(0, Math.min(99, (state.qty[b.dataset.qty] || 0) + Number(b.dataset.d)))
+    renderItems(); update()
+  }
+  document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => setMode(b.dataset.mode) })
+  $('modeBack').onclick = () => { state.modeChosen = false; maybeChoose(); window.scrollTo(0, 0) }
+  // テイクアウト：受け取りの時間（席の空きとは関係がないので、決まった時間をそのまま並べる）
+  function renderPickup() {
+    $('slots').innerHTML = ''; $('peopleErr').textContent = ''
+    const times = pickupTimes()
+    if (times.indexOf(state.time) < 0) state.time = ''
+    times.forEach((tm) => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.textContent = tm
+      b.setAttribute('aria-pressed', String(state.time === tm))
+      b.onclick = () => { state.time = tm; renderPickup() }
+      $('slots').appendChild(b)
+    })
+    update()
   }
 
   // 大人とお子さまを選ぶと、合計の人数を出す（合計がネットで受ける上限を超えないように、選べる数をしぼる）
@@ -880,7 +1011,7 @@
     return s.tables >= (seatChoice() ? 1 : Math.ceil(people / tableSizeOn($('date').value)))
   }
   function renderSeat() {
-    const show = seatChoice()
+    const show = seatChoice() && !isTakeout()
     $('seatBox').hidden = !show
     if (!show) { state.tables = 0; $('seatErr').textContent = ''; return }
     $('seatOneSub').textContent = t('seatOneSub')(tableSize() + 1)
@@ -916,7 +1047,7 @@
     return ''
   }
   function renderPlan() {
-    const list = storeCourses()
+    const list = isTakeout() ? [] : storeCourses()
     $('planBox').hidden = !list.length
     if (!list.length) { state.plan = ''; state.course = ''; state.drink = false; return }
     const s = storeConf()
@@ -1016,6 +1147,7 @@
     const date = $('date').value
     if (!state.store) { $('slots').innerHTML = '<p class="note">' + t('needStore') + '</p>'; return update() }
     if (!date) { $('slots').innerHTML = '<p class="note">' + t('needDate') + '</p>'; return update() }
+    if (isTakeout()) return renderPickup()
     const key = state.store + ' ' + date
     const hit = availCache[key]
     if (!hit || Date.now() - hit.at > 30000) availCache[key] = { at: Date.now(), p: call('getAvailability', state.store, date) }
@@ -1059,6 +1191,11 @@
 
   // ───── 入力のチェック ─────
   function values() {
+    if (isTakeout()) return {
+      mode: 'takeout', store: state.store, date: $('date').value, time: state.time, items: orderItems().map((x) => ({ id: x.item.id, qty: x.qty })),
+      name: state.lang === 'ja' ? toKatakana($('name').value) : $('name').value.trim(), phone: phoneValue(),
+      note: $('note').value.trim(), agree: $('agree').checked, website: $('website').value, lang: state.lang,
+    }
     return {
       store: state.store, date: $('date').value, time: state.time, people: Number($('people').value),
       adults: Number($('adults').value), kids: Number($('kids').value),
@@ -1073,11 +1210,13 @@
     const v = values()
     const out = []
     if (!v.store) out.push([t('missStore'), $('storeCard')])
-    if (!v.people) out.push([t('people'), $('adults')])
+    const tk = v.mode === 'takeout'
+    if (tk && !v.items.length) out.push([t('toItems'), $('toItems')])
+    if (!tk && !v.people) out.push([t('people'), $('adults')])
     if (!v.date) out.push([t('date'), $('cal')])
-    if (!v.time) out.push([t('time'), $('slots')])
-    if (seatChoice() && v.tables !== 1 && v.tables !== 2) out.push([t('seating'), $('seatBox')])
-    if (storeCourses().length && !(v.plan === 'seat' || (v.plan === 'course' && !!v.course))) out.push([t('kPlan'), document.querySelector('[data-plan]') ? document.querySelector('[data-plan]').parentNode : $('form')])
+    if (!v.time) out.push([t(tk ? 'toTime' : 'time'), $('slots')])
+    if (tk) { /* 席・コースは聞かない */ } else if (seatChoice() && v.tables !== 1 && v.tables !== 2) out.push([t('seating'), $('seatBox')])
+    if (!tk && storeCourses().length && !(v.plan === 'seat' || (v.plan === 'course' && !!v.course))) out.push([t('kPlan'), document.querySelector('[data-plan]') ? document.querySelector('[data-plan]').parentNode : $('form')])
     if (!$('name').value.trim()) out.push([t('name'), $('name')])
     else if (!nameOk($('name').value)) out.push([t('badName'), $('name')])
     if (!$('phone').value.trim()) out.push([t('phone'), $('phone')])
@@ -1098,10 +1237,10 @@
   // お席の時間の決まり（seatLimit のあるお店で、from より後の時間を選んだときだけ）。例：2時間制・ラストオーダー1時間30分後
   function stayRule(time) { const s = state.store && storeConf(); const r = s && s.seatLimit; return r && time && time >= r.from ? r : null }
   function update() {
-    const stay = stayRule(state.time)
+    const stay = isTakeout() ? null : stayRule(state.time)
     $('stayNote').hidden = !stay
     if (stay) $('stayNote').innerHTML = t('stayNote')(t('dur')(stay.minutes), t('dur')(stay.lastOrder))
-    $('walkIn').hidden = !(state.store && storeConf() && storeConf().walkIn)
+    $('walkIn').hidden = isTakeout() || !(state.store && storeConf() && storeConf().walkIn)
     renderMissing()
   }
   ;['name', 'phone', 'note'].forEach((id) => $(id).addEventListener('input', update))
@@ -1118,6 +1257,12 @@
   // ───── 確認 → 予約 ─────
   function showSummary() {
     const v = values()
+    if (v.mode === 'takeout') {
+      const total = orderTotal()
+      const rows = [[t('kStore'), storeLabel(v.store), true], [t('kPickup'), fmtDate(v.date) + t('sep') + v.time, true], [t('kOrder'), orderText(), true]].concat(total ? [[t('toTotal'), t('yen')(total) + '（' + t('toTax') + '）', true]] : [], [[t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone]], v.note ? [[t('kNote'), v.note]] : [])
+      $('summary').innerHTML = rows.map(([k, val, big]) => '<div class="row"><dt>' + k + '</dt><dd' + (big ? ' class="big"' : '') + '>' + esc(val) + '</dd></div>').join('')
+      return
+    }
     const rows = [[t('kStore'), storeLabel(v.store), true], [t('kWhen'), fmtDate(v.date) + t('sep') + v.time, true], [t('kPeople'), peopleText(v), true], [t('kName'), t('sama')(v.name)], [t('kPhone'), v.phone]]
     if (v.plan) rows.splice(3, 0, [t('kPlan'), planText(v), true])
     if (v.tables) rows.splice(3, 0, [t('kSeat'), t('seatLine')(v.tables), true])
@@ -1132,6 +1277,7 @@
   function showDoneText() {
     const v = values()
     const sep = t('doneSep') || t('sep')
+    if (v.mode === 'takeout') { $('doneText').innerHTML = [storeLabel(v.store), fmtDate(v.date) + ' ' + v.time, orderText()].map((x) => '<span style="white-space:nowrap">' + esc(x) + '</span>').join(sep); return }
     // 店名・日時・人数のそれぞれは途中で折り返さない
     $('doneText').innerHTML = [storeLabel(v.store), fmtDate(v.date) + ' ' + v.time, peopleText(v)].concat(v.course ? [courseName(storeCourses().find((c) => c.id === v.course))] : []).map((x) => '<span style="white-space:nowrap">' + esc(x) + '</span>').join(sep)
   }
@@ -1150,17 +1296,17 @@
   $('submit').addEventListener('click', () => {
     const v = values()
     $('submit').disabled = true; $('submit').textContent = t('sending')
-    call('reserve', v).then((res) => {
+    call(v.mode === 'takeout' ? 'reserveTakeout' : 'reserve', v).then((res) => {
       Object.keys(availCache).forEach((k) => delete availCache[k])
       $('doneId').textContent = res.id
       showDoneText()
       $('confirm').hidden = true; $('done').hidden = false
-      $('submit').disabled = false; $('submit').textContent = t('submit')
+      $('submit').disabled = false; $('submit').textContent = submitLabel()
       window.scrollTo(0, 0)
     }).catch((e) => {
       Object.keys(availCache).forEach((k) => delete availCache[k])
       $('submitErr').textContent = errMsg(e)
-      $('submit').disabled = false; $('submit').textContent = t('submit')
+      $('submit').disabled = false; $('submit').textContent = submitLabel()
       loadSlots()
     })
   })

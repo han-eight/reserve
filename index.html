@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex">
 <title>ご予約</title>
 <!-- アドレスが変わりました（2026-12-20）。開いた人を新しいアドレスへ送る。?store= などと #k= はそのまま付けて送る -->
-<script>location.replace('https://reserve-hotateya.github.io/' + location.search + location.hash)</script>
+<!-- どこから来たか（リンク元のサイト名だけ）を r= で渡す。経路の記録に使う -->
+<script>(function () {
+  var q = location.search, r = ''
+  try { if (document.referrer && !/[?&](from|utm_source|r)=/.test(q)) r = (q ? '&' : '?') + 'r=' + encodeURIComponent(new URL(document.referrer).origin) } catch (e) {}
+  location.replace('https://reserve-hotateya.github.io/' + q + r + location.hash)
+})()</script>
 <noscript><meta http-equiv="refresh" content="0; url=https://reserve-hotateya.github.io/"></noscript>
 </head>
 <body><p style="font-family:sans-serif;text-align:center;margin-top:40vh"><a href="https://reserve-hotateya.github.io/">ご予約ページはこちら / Reservation page</a></p></body>
